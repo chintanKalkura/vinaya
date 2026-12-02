@@ -1,5 +1,6 @@
 import { rating, windowStart } from './rating';
 import { addDays } from './dates';
+import { getCadenceStatus } from './cadence';
 import { LogEntry } from '../types/log';
 
 const TODAY = '2026-11-26';
@@ -189,5 +190,20 @@ describe('windowStart', () => {
 
   it('should keep a month-end inside a shorter month', () => {
     expect(windowStart('Month', '2026-03-31', 1)).toBe('2026-03-01');
+  });
+});
+
+describe('rating speed (review issue R5)', () => {
+  it('should rate 30 daily habits with 3 years of history quickly', () => {
+    const habits = Array.from({ length: 30 }, (_, h) =>
+      daysAgo(...range(1095, 0).filter(n => (n + h) % 9 !== 0)),
+    );
+    const started = Date.now();
+    for (const markers of habits) {
+      rating(markers, 'Day', undefined, addDays(TODAY, -1095), TODAY);
+      getCadenceStatus(markers, 'Day', undefined, TODAY);
+    }
+
+    expect(Date.now() - started).toBeLessThan(100);
   });
 });

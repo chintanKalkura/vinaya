@@ -176,8 +176,12 @@ export function rating(
   const missedText = (count: number) => `${count} ${word(count)} missed`;
   // Today counts once it's done; until then the windows end yesterday
   const end = dates.includes(todayKey) ? todayKey : addDays(todayKey, -1);
+  // Only the last 3n periods are ever counted, so the rest of a long history
+  // is left out of the counting (review issue R5)
+  const oldest = windowStart(cadence, end, 3 * n);
+  const windowDates = dates.filter(d => d >= oldest);
   const count = (periods: number) =>
-    countWindow(cadence, perPeriod, dates, createdKey, end, periods);
+    countWindow(cadence, perPeriod, windowDates, createdKey, end, periods);
   const mostOf = (needed: number) => Math.ceil(needed * 0.8);
   const { runs, alive } = streakRuns(markers, cadence, todayKey, frozenDates);
 
