@@ -864,6 +864,62 @@ describe('HabitsScreen sort and filter', () => {
     expect(rowOrder(utils)).toEqual(['apple', 'call', 'no-killing']);
   });
 
+  it('applies Streak, highest first and ties oldest first', async () => {
+    const marks = (...dates: string[]) =>
+      dates.map(date => ({ date, kind: 'marker' as const, value: 1 }));
+    await seed(
+      {
+        'no-killing': makeHabit({
+          createdAt: 1,
+          recentLog: marks('2024-06-14'),
+        }),
+        apple: makeHabit({
+          id: 'apple',
+          name: 'apple',
+          createdAt: 2,
+          recentLog: marks(TODAY, '2024-06-14', '2024-06-13'),
+        }),
+        call: makeHabit({
+          id: 'call',
+          name: 'Call Family',
+          cadence: 'Week',
+          target: 1,
+          createdAt: 3,
+          recentLog: marks('2024-06-13'),
+        }),
+      },
+      { precepts: makeGroup({ createdAt: 1 }) },
+    );
+    const utils = render(<HabitsScreen />);
+    await utils.findByTestId('habit-row-call');
+
+    await apply(utils, () =>
+      fireEvent.press(utils.getByTestId('sort-option-Streak')),
+    );
+
+    expect(rowOrder(utils)).toEqual(['apple', 'no-killing', 'call']);
+  });
+
+  it('applies a sort to the group cards in group view', async () => {
+    await fixtures();
+    const utils = renderInGroupView();
+    await utils.findByTestId('group-card-eat');
+    const cardOrder = () =>
+      utils
+        .getAllByTestId(/^group-card-(precepts|eat)$/)
+        .map(node => node.props.testID.replace('group-card-', ''));
+    const before = cardOrder();
+
+    await apply(utils, () =>
+      fireEvent.press(utils.getByTestId('sort-option-Recent')),
+    );
+
+    expect([before, cardOrder()]).toEqual([
+      ['precepts', 'eat'],
+      ['eat', 'precepts'],
+    ]);
+  });
+
   it('shows only completed habits, including a complete Week habit', async () => {
     await fixtures();
     const utils = render(<HabitsScreen />);
