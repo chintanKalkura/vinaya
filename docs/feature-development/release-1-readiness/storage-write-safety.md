@@ -41,3 +41,7 @@ No mark, hours entry, edit or delete is ever lost or silently overwritten, and t
 - [x] A storage read failure never results in data being overwritten
 - [x] Every failed load or save shows the user a message
 - [x] No unhandled promise rejections from the Habits screen
+
+## Added 2 Dec 2026 (review issues R8, R9)
+- Every change a queued operation saves is written together in one `multiSet` when it ends; a read inside the operation sees its own saves. A kill or failure part way saves nothing, so habits and groups can't disagree.
+- Tapping a check calls `toggleHabitDone`, which decides mark or unmark from the saved data inside the queue, so a fast double tap marks then unmarks.
