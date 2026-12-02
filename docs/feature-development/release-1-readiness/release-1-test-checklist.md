@@ -163,7 +163,7 @@ Manual rows need the internal track and a license tester account.
 
 | ID | Check | Can automate with | Covered |
 |---|---|---|---|
-| X1 | ~30 habits with a few years of history: scroll, mark, switch views, no lag after taps | Jest (time budget for `ratingOf` + `getCadenceStatus`) + Manual feel | Partly: Jest `streakFreeze.test.ts` › should rebuild three years of daily marks quickly. Missing: `ratingOf` and `getCadenceStatus` (R5). Manual: feel |
+| X1 | ~30 habits with a few years of history: scroll, mark, switch views, no lag after taps | Jest (time budget for `ratingOf` + `getCadenceStatus`) + Manual feel | Jest: `rating.test.ts` › should rate 30 daily habits with 3 years of history quickly; `keepUnchanged.test.ts`. Manual: feel |
 | X2 | Cold start time with the same data | Manual | Manual |
 
 ## 15. Play Store (`play-store-release-checklist.md`)
@@ -209,7 +209,7 @@ All ten confirmed in the code on 2 Dec 2026.
 | R2 | A corrupt current backup file blocks every backup and restore; no fallback to `.prev` | `driveBackupStore.ts` `read()` | Medium | Done: backup safety PR |
 | R3 | `write()` deletes `.prev` before uploading; if only `.prev` existed and the upload fails, Drive has no backup | `driveBackupStore.ts` `write()` | Medium | Done: backup safety PR |
 | R4 | All habits in one AsyncStorage value; Android can't read a value over ~2 MB (about 30 daily habits × 3 years); then "Couldn't load" with no way out | `habitStorage.ts` | Medium (long-term) | After release 1 (decision 2) |
-| R5 | `ratingOf` + `getCadenceStatus` recomputed over full history for every banner on every render (87 ms for 30 habits × 3 years in Node) | `HabitListRow.tsx`, `GroupCard.tsx`, `useHabitVisual.ts` | Medium | Performance PR (`ratingOf` is already memoized per habit; measure first) |
+| R5 | `ratingOf` + `getCadenceStatus` recomputed over full history for every banner on every render (87 ms for 30 habits × 3 years in Node) | `HabitListRow.tsx`, `GroupCard.tsx`, `useHabitVisual.ts` | Medium | Done: performance PR. Measured 2 Dec 2026 in Node, 30 habits × 3 years: the rating took 32 ms (mostly `streakRuns`), now 15 ms; status 3 ms. After a save, reload keeps the objects of unchanged habits and groups, so only the changed ones recompute |
 | R6 | Three `HabitsScreen.test.tsx` tests fail on a 2-CPU machine at the default 1 s `waitFor`; pass at 5 s | `HabitsScreen.test.tsx` | Low | Small fixes PR |
 | R7 | Release build falls back to the debug key when the upload key isn't set | `android/app/build.gradle` | Low | Small fixes PR: `bundleRelease` fails without the upload key |
 | R8 | Fast double tap uses stale state: mark then unmark leaves it marked | `HabitsData.tsx` `toggleHabit` | Low | Done: marking safety PR |
