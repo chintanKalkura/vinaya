@@ -2,6 +2,7 @@ import React from 'react';
 import { fireEvent, render, waitFor } from '@testing-library/react-native';
 import EditPastDaysSheet from './EditPastDaysSheet';
 import { Habit } from '../../types/habit';
+import { WeekStart } from '../../types/settings';
 
 const TODAY = '2026-11-26';
 const created = new Date(2026, 10, 1, 9).getTime();
@@ -21,14 +22,18 @@ const habit = (overrides: Partial<Habit> = {}): Habit => ({
   ...overrides,
 });
 
-function renderSheet(item: Habit = habit(), saveResult = true) {
+function renderSheet(
+  item: Habit = habit(),
+  saveResult = true,
+  weekStart: WeekStart = 'monday',
+) {
   const onSave = jest.fn().mockResolvedValue(saveResult);
   const onClose = jest.fn();
   const utils = render(
     <EditPastDaysSheet
       habit={item}
       todayKey={TODAY}
-      weekStart="monday"
+      weekStart={weekStart}
       onSave={onSave}
       onClose={onClose}
     />,
@@ -141,5 +146,18 @@ describe('EditPastDaysSheet', () => {
     );
 
     expect(utils.queryByTestId('past-days-sheet')).toBeNull();
+  });
+
+  it('should order the weekdays by the week start', () => {
+    const letters = (weekStart: WeekStart) =>
+      renderSheet(habit(), true, weekStart)
+        .getAllByText(/^[SMTWF]$/)
+        .slice(0, 7)
+        .map(t => t.props.children);
+
+    expect([letters('monday'), letters('sunday')]).toEqual([
+      ['M', 'T', 'W', 'T', 'F', 'S', 'S'],
+      ['S', 'M', 'T', 'W', 'T', 'F', 'S'],
+    ]);
   });
 });

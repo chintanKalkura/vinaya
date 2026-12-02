@@ -911,6 +911,28 @@ describe('setPastDays', () => {
     expect([groups.any.history, groups.all.history]).toEqual([[mark(-2)], []]);
   });
 
+  it("should rebuild the group's freezes from its new log", async () => {
+    // 7 complete days in a row (-9 to -3) earn the group a freeze
+    await saveHabits({ 'habit-1': withLog(marks(-9, 0)) });
+    await saveHabitGroups({
+      any: {
+        ...mixedAnyGroup(),
+        id: 'any',
+        habitIds: ['habit-1'],
+        history: marks(-9, 0),
+        recentLog: marks(-9, 0).reverse(),
+      },
+    });
+
+    await setPastDays('habit-1', [{ date: day(-1), value: 0 }], TODAY);
+    const group = (await loadHabitGroups()).any;
+
+    expect([
+      group.history.map(entry => entry.date).includes(day(-1)),
+      group.streakFreeze?.frozenDates,
+    ]).toEqual([false, [day(-1)]]);
+  });
+
   it('should handle days older than the 90-entry recent log', async () => {
     const yearly = (offset: number) => ({ ...mark(offset) });
     const history = Array.from({ length: 100 }, (_, i) =>

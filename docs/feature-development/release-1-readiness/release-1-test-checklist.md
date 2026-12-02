@@ -4,6 +4,14 @@ Every check from the v2 review (27 Nov 2026): the phone tests, the review issues
 
 Status: Covered filled on 2 Dec 2026. Manual rows are marked by the owner.
 
+## Summary (2 Dec 2026)
+- **Jest only (31 rows):** done.
+- **Jest plus a phone check (21 rows):** H9, G6, D1, D2, P1, P5, C1, B1, B2, B4, B7, B10, B11, B13, $1–$5, A1, X1.
+- **Partly, the rest on a phone (3 rows):** H5 (force-stop), D3 (time zone or clock change), C2 (theme switch with the app open, bar icons).
+- **Phone only (10 rows):** S1, S2, G4, A2, N1–N5, X2.
+- **Play Store (L1–L26):** none done.
+- **Review issues:** R1–R3 and R5–R10 fixed; R4 after release 1.
+
 ## Decisions (owner, 2 Dec 2026)
 1. No Maestro or emulator CI for release 1. Rows that suggest E2E are tested by hand.
 2. R4 (one AsyncStorage value per collection) is fixed after release 1.
@@ -38,7 +46,7 @@ Review issues (R1–R10) are in the last section; some rows test them.
 
 | ID | Check | Can automate with | Covered |
 |---|---|---|---|
-| F1 | Fresh install shows the walkthrough once; Skip and Finish both stop it showing after a restart | Jest + Manual | Jest: `__tests__/App.test.tsx` › shows the walkthrough on first launch and not after Skip; `WalkthroughScreen.test.tsx` › should step through with Next and finish with Get started; `onboardingStorage.test.ts` › should be seen once marked. Manual: restart |
+| F1 | Fresh install shows the walkthrough once; Skip and Finish both stop it showing after a restart | Jest + Manual | Jest: `__tests__/App.test.tsx` › shows the walkthrough on first launch and not after Skip, does not show the walkthrough again after Get started; `onboardingStorage.test.ts` › should be seen once marked |
 | F2 | Not-signed-in line in the walkthrough and in Profile | Jest | Jest: `WalkthroughScreen.test.tsx` › should mention both habit types, configurable freezes and the cloud; `AccountSection.test.tsx` › should show the not-signed-in message |
 | F3 | Empty Habits screen points to the ＋ | Jest | Jest: `HabitsScreen.test.tsx` › should point to the + when there are no habits or groups |
 | F4 | Profile → How to use opens the help page; "Show the walkthrough again" works | Jest | Jest: `__tests__/App.test.tsx` › replays the walkthrough from Profile → How to use; `HelpScreen.test.tsx` › should show the walkthrough again |
@@ -89,15 +97,15 @@ Review issues (R1–R10) are in the last section; some rows test them.
 |---|---|---|---|
 | P1 | Habit and group pages: streaks (current, best, previous), completion rate, trend graph, heatmap, history ranges, hours per day, members on group page, rating stars and How to earn | Jest (values) + Manual look | Jest: `pageStats.test.ts`, `history.test.ts`, `sections.test.tsx`, `HabitDetailScreen.test.tsx` › should show the stats sections…, should list a group's members, opening their pages. Manual: look |
 | P2 | Edit past days: range per cadence (7/15/60/180), nothing on creation day, Save/Discard, Hours stepper | Jest | Jest: `pastDays.test.ts` › should use n = 7, 15, 60 and 180; `EditPastDaysSheet.test.tsx` › should show nothing on the creation day, should drop changes on Discard and on a tap outside, should set an Hours day with the stepper |
-| P3 | After editing past days, the group's results on those dates and its freezes update | Jest | Partly: Jest `habitService.test.ts` › should re-check each of the habit's groups on the changed days. Missing: the group's freezes |
+| P3 | After editing past days, the group's results on those dates and its freezes update | Jest | Jest: `habitService.test.ts` › should re-check each of the habit's groups on the changed days, should rebuild the group's freezes from its new log |
 | P4 | Delete an item while its page is open: back to Habits | Jest | Jest: `HabitDetailScreen.test.tsx` › should delete after confirming, then leave the page, should leave when the item no longer exists |
-| P5 | Back keeps the Habits view, filters and scroll position | Jest + Manual | Partly: Jest `__tests__/App.test.tsx` › keeps the group view and returns to it from a group page. Missing: filters (Jest). Manual: scroll position |
+| P5 | Back keeps the Habits view, filters and scroll position | Jest + Manual | Jest: `__tests__/App.test.tsx` › keeps the group view and returns to it from a group page, keeps the cadence filter and sort after returning from a page. Manual: scroll position |
 
 ## 8. Sort, filter, views (`display-settings.md`)
 
 | ID | Check | Can automate with | Covered |
 |---|---|---|---|
-| V1 | Each sort option and Completed work in both views; cadence filter works | Jest | Partly: Jest `sortFilter.test.ts`; `HabitsScreen.test.tsx` › applies Recent from the sheet, applies A–Z ignoring case, shows only completed groups in group view, cadence filter tests. Missing: Streak sort and a sort in group view |
+| V1 | Each sort option and Completed work in both views; cadence filter works | Jest | Jest: `sortFilter.test.ts`; `HabitsScreen.test.tsx` › applies Recent from the sheet, applies A–Z ignoring case, applies Streak, highest first and ties oldest first, applies a sort to the group cards in group view, shows only completed groups in group view, cadence filter tests |
 | V2 | Default view setting is used when Habits opens | Jest | Jest: `HabitsScreen.test.tsx` › should open in the saved default view |
 
 ## 9. Colours and themes (`banner-colours.md`, `display-settings.md`)
@@ -106,7 +114,7 @@ Review issues (R1–R10) are in the last section; some rows test them.
 |---|---|---|---|
 | C1 | Each completion colour on border, card tint, streak, check, bar, icons; frozen and not-complete unchanged | Jest + Manual look | Jest: `colorRules.test.ts` › should use the colour for every complete element of a banner, should leave not complete and frozen unchanged. Manual: look |
 | C2 | Light, dark, system themes; switching the phone theme with the app open; status and nav bar icons readable | Manual | Partly: Jest `SettingsProvider.test.tsx` › should follow the phone when set to System. Manual: switching with the app open, bar icons |
-| C3 | Week start changes detail-page calendars and Edit past days | Jest | Partly: Jest `sections.test.tsx` › should title the month and order the weekday letters by the week start; `history.test.ts` › should follow the week start. Missing: Edit past days |
+| C3 | Week start changes detail-page calendars and Edit past days | Jest | Jest: `sections.test.tsx` › should title the month and order the weekday letters by the week start; `history.test.ts` › should follow the week start; `EditPastDaysSheet.test.tsx` › should order the weekdays by the week start |
 
 ## 10. Backup and restore (`google-drive-backup.md`)
 
