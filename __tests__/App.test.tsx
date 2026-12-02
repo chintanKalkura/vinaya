@@ -6,7 +6,13 @@ import React from 'react';
 import ReactTestRenderer from 'react-test-renderer';
 import App from '../App';
 // Imported at the top so its automatic unmount runs after every test here
-import { act, fireEvent, render, waitFor } from '@testing-library/react-native';
+import {
+  act,
+  fireEvent,
+  render,
+  waitFor,
+  within,
+} from '@testing-library/react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { BackHandler, StyleSheet } from 'react-native';
 import { lightColors } from '../src/theme';
@@ -148,6 +154,24 @@ describe('App walkthrough', () => {
     expect(second.queryByTestId('walkthrough')).toBeNull();
   });
 
+  it('does not show the walkthrough again after Get started', async () => {
+    const first = render(<App />);
+    await first.findByTestId('walkthrough');
+    for (let i = 0; i < 5; i++) {
+      fireEvent.press(first.getByTestId('walkthrough-next'));
+    }
+    await waitFor(async () =>
+      expect(await AsyncStorage.getItem('onboarding_seen_v1')).not.toBeNull(),
+    );
+    first.unmount();
+
+    const second = render(<App />);
+    await second.findByTestId('fab');
+    await act(async () => {});
+
+    expect(second.queryByTestId('walkthrough')).toBeNull();
+  });
+
   it('replays the walkthrough from Profile → How to use', async () => {
     await AsyncStorage.setItem('onboarding_seen_v1', '1');
     const utils = render(<App />);
@@ -245,5 +269,29 @@ describe('App habit and group pages', () => {
       utils.getByTestId('view-mode-toggle-group').props.accessibilityState
         .selected,
     ).toBe(true);
+  });
+
+  it('keeps the cadence filter and sort after returning from a page', async () => {
+    const utils = render(<App />);
+    await utils.findByTestId('fab');
+    fireEvent.press(utils.getByTestId('cadence-filter'));
+    fireEvent.press(await utils.findByTestId('cadence-option-Day'));
+    fireEvent.press(utils.getByTestId('sort-button'));
+    fireEvent.press(await utils.findByTestId('sort-option-A–Z'));
+    fireEvent.press(utils.getByTestId('sort-sheet-apply'));
+    fireEvent.press(await utils.findByTestId('habit-row-open-run'));
+    await utils.findByTestId('detail-screen');
+
+    fireEvent.press(utils.getByTestId('detail-back'));
+    await waitFor(() =>
+      expect(utils.queryByTestId('detail-screen')).toBeNull(),
+    );
+    fireEvent.press(utils.getByTestId('sort-button'));
+
+    expect([
+      !!within(utils.getByTestId('cadence-filter')).getByText('Day'),
+      (await utils.findByTestId('sort-option-A–Z')).props.accessibilityState
+        .selected,
+    ]).toEqual([true, true]);
   });
 });
