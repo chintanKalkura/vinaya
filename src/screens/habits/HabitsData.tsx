@@ -25,6 +25,7 @@ import {
   toggleHabitDone,
 } from '../../services/habitService';
 import { editableRange } from '../../utils/pastDays';
+import { keepUnchanged } from '../../utils/keepUnchanged';
 import EditPastDaysSheet from '../detail/EditPastDaysSheet';
 import {
   applyStreakFreezes,
@@ -107,8 +108,8 @@ export function HabitsDataProvider({
 
   const reload = useCallback(async () => {
     const [h, g] = await loadHabitsAndGroups();
-    setHabits(h);
-    setGroups(g);
+    setHabits(previous => keepUnchanged(previous, h));
+    setGroups(previous => keepUnchanged(previous, g));
   }, []);
 
   // Nothing is shown, so nothing can be saved, until the habits are read

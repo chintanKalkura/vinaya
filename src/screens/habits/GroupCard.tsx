@@ -45,7 +45,11 @@ export default function GroupCard({
   const colors = usePalette();
   const styles = useThemedStyles(makeStyles);
   const isHoursGroup = group.groupType === 'Hours';
-  const status = getGroupStatus(group, todayKey);
+  // Memoized on the group, which keeps its object while unchanged (R5)
+  const status = useMemo(
+    () => getGroupStatus(group, todayKey),
+    [group, todayKey],
+  );
   const scheme = getColorScheme(
     'banner',
     status.complete,
