@@ -8,6 +8,7 @@ import {
   markHabitDone,
   setHabitHours,
   setPastDays,
+  toggleHabitDone,
   unmarkHabitDone,
 } from './habitService';
 import {
@@ -155,6 +156,30 @@ describe('markHabitDone', () => {
     expect(updated.recentLog).toHaveLength(DEFAULT_HABIT_LIMITS.recentLogSize);
     expect(updated.recentLog[0].date).toBe(TODAY);
     expect(updated.recentLog.find(e => e.date === oldestDate)).toBeUndefined();
+  });
+});
+
+describe('toggleHabitDone', () => {
+  it('should mark an unmarked habit and unmark a marked one', async () => {
+    await saveHabits({ 'habit-1': makeHabit() });
+
+    const marked = await toggleHabitDone('habit-1', TODAY);
+    const unmarked = await toggleHabitDone('habit-1', TODAY);
+
+    expect([marked.recentLog.length, unmarked.recentLog.length]).toEqual([
+      1, 0,
+    ]);
+  });
+
+  it('should leave a habit unmarked after a fast double tap', async () => {
+    await saveHabits({ 'habit-1': makeHabit() });
+
+    await Promise.all([
+      toggleHabitDone('habit-1', TODAY),
+      toggleHabitDone('habit-1', TODAY),
+    ]);
+
+    expect((await loadHabits())['habit-1'].history).toEqual([]);
   });
 });
 
@@ -432,13 +457,16 @@ describe('createHabit', () => {
 
   it('should throw and save nothing when the stored habits cannot be read', async () => {
     await AsyncStorage.setItem('habits_v2', '{not json');
-    const setItem = jest.spyOn(AsyncStorage, 'setItem');
-    setItem.mockClear();
+    const multiSet = jest.spyOn(AsyncStorage, 'multiSet');
+    multiSet.mockClear();
 
     await expect(createHabit(draft(), TODAY)).rejects.toBeInstanceOf(
       StorageReadError,
     );
-    expect(setItem.mock.calls.map(([key]) => key)).not.toContain('habits_v2');
+    const keys = multiSet.mock.calls.flatMap(([pairs]) =>
+      pairs.map(([key]) => key),
+    );
+    expect(keys).not.toContain('habits_v2');
   });
 
   it('saves the habit with the defaults', async () => {

@@ -20,10 +20,9 @@ import {
   createHabit,
   deleteHabit,
   updateHabit,
-  markHabitDone,
   setHabitHours,
   setPastDays,
-  unmarkHabitDone,
+  toggleHabitDone,
 } from '../../services/habitService';
 import { editableRange } from '../../utils/pastDays';
 import EditPastDaysSheet from '../detail/EditPastDaysSheet';
@@ -167,12 +166,7 @@ export function HabitsDataProvider({
         return;
       }
 
-      const isMarked = habit.recentLog.some(entry => entry.date === todayKey);
-      await runSave(() =>
-        isMarked
-          ? unmarkHabitDone(habitId, todayKey)
-          : markHabitDone(habitId, todayKey),
-      );
+      await runSave(() => toggleHabitDone(habitId, todayKey));
     },
     [habits, todayKey, runSave],
   );

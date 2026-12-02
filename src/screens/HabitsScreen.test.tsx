@@ -14,6 +14,7 @@ import {
   loadHabits,
   saveHabitGroups,
   saveHabits,
+  withStorageQueue,
 } from '../storage/habitStorage';
 import { Habit } from '../types/habit';
 import { HabitGroup } from '../types/habitGroup';
@@ -169,6 +170,21 @@ describe('HabitsScreen', () => {
     await waitFor(() => {
       expect(pill.props.accessibilityState.checked).toBe(false);
     });
+  });
+
+  it('leaves a habit unmarked after a fast double tap', async () => {
+    await seed({ 'no-killing': makeHabit() }, { precepts: makeGroup() });
+    const { findByTestId } = renderInGroupView();
+    const pill = await findByTestId('habit-pill-check-no-killing');
+
+    fireEvent.press(pill);
+    fireEvent.press(pill);
+    await withStorageQueue(async () => {}); // both taps saved
+
+    await waitFor(() =>
+      expect(pill.props.accessibilityState.checked).toBe(false),
+    );
+    expect((await loadHabits())['no-killing'].history).toEqual([]);
   });
 
   it('opens the Hours Entry Modal when an Hours habit is tapped', async () => {
@@ -1031,7 +1047,7 @@ describe('HabitsScreen storage errors', () => {
     const utils = renderInGroupView();
     const pill = await utils.findByTestId('habit-pill-check-no-killing');
     jest
-      .spyOn(AsyncStorage, 'setItem')
+      .spyOn(AsyncStorage, 'multiSet')
       .mockRejectedValueOnce(new Error('disk full'));
 
     fireEvent.press(pill);
@@ -1050,7 +1066,7 @@ describe('HabitsScreen storage errors', () => {
     const form = await utils.findByTestId('new-habit-form');
     fireEvent.changeText(utils.getByTestId('new-habit-name'), 'Morning run');
     jest
-      .spyOn(AsyncStorage, 'setItem')
+      .spyOn(AsyncStorage, 'multiSet')
       .mockRejectedValueOnce(new Error('disk full'));
 
     fireEvent.press(utils.getByTestId('new-habit-create'));
