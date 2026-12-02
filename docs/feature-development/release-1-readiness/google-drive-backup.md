@@ -14,7 +14,7 @@ Users who sign in with Google get a weekly backup of their habits to their own G
 ## Decisions
 1. **Sign-in.** "Sign in with Google" using Android Credential Manager, through `react-native-nitro-google-signin` (MIT, free): Credential Manager signs the user in and Google's AuthorizationClient grants the `drive.appdata` access token. The free version of `@react-native-google-signin/google-signin` uses Google's deprecated legacy SDK, and its Credential Manager version is paid. Drive is called with `fetch` to the Drive v3 REST API; no Drive SDK. Only the `drive.appdata` scope is requested: it is non-sensitive, so only basic OAuth verification is needed. No email or profile data is stored by the app beyond the account's display name and email shown in Profile.
 2. **Where the backup lives.** The Drive app-data folder: hidden from the user's Drive file list and readable only by Vinaya. It counts against the user's Drive storage.
-3. **Backup file.** One JSON file, `vinaya-backup.json`, plus the previous one kept as `vinaya-backup.prev.json` so a broken upload never leaves the user with nothing.
+3. **Backup file.** One JSON file, `vinaya-backup.json`, plus the previous one kept as `vinaya-backup.prev.json` so a broken upload never leaves the user with nothing. Added 2 Dec 2026 (review issues R1–R3): only one backup runs at a time; a broken current file is skipped for the previous one, and when neither can be read it counts as no backup so backups don't stop; the previous file is kept when there is no current one until the upload succeeds; extra copies of a file are removed on the next backup.
    ```
    { schemaVersion: 1, exportedAt, appVersion, deviceId,
      habits: Record<id, Habit>, habitGroups: Record<id, HabitGroup>,
