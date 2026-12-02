@@ -4,7 +4,7 @@ import {
   DriveBackupStore,
   PREVIOUS_FILE,
 } from './driveBackupStore';
-import { toBackupFile } from './schema';
+import { BackupVersionError, toBackupFile } from './schema';
 
 const BACKUP = toBackupFile(
   { habits: {}, habitGroups: {}, tombstones: [] },
@@ -17,11 +17,20 @@ interface Call {
   body?: string;
 }
 
-// A small fake of the Drive endpoints the store uses
-function fakeDrive(files: { id: string; name: string }[]) {
+interface FakeFile {
+  id: string;
+  name: string;
+  content?: string; // the backup itself when not given
+}
+
+// A small fake of the Drive endpoints the store uses. Files are listed in the
+// order given, which stands for newest first.
+function fakeDrive(fakeFiles: FakeFile[]) {
   const calls: Call[] = [];
   const contents: Record<string, string> = {};
-  for (const file of files) contents[file.id] = JSON.stringify(BACKUP);
+  for (const file of fakeFiles)
+    contents[file.id] = file.content ?? JSON.stringify(BACKUP);
+  const files = fakeFiles.map(({ id, name }) => ({ id, name }));
   const respond = (status: number, body: unknown = {}) =>
     ({
       ok: status < 300,
@@ -89,6 +98,55 @@ describe('DriveBackupStore read', () => {
   });
 });
 
+describe('DriveBackupStore read with a broken or extra file', () => {
+  it('should read the newest current backup when there are two', async () => {
+    const { calls } = fakeDrive([
+      { id: 'new', name: CURRENT_FILE },
+      { id: 'old', name: CURRENT_FILE },
+    ]);
+
+    await makeStore().store.read();
+
+    expect([calls[0].url, calls[1].url]).toEqual([
+      expect.stringContaining('orderBy=modifiedTime%20desc'),
+      expect.stringContaining('/files/new?alt=media'),
+    ]);
+  });
+
+  it('should fall back to the previous backup when the current one is broken', async () => {
+    fakeDrive([
+      { id: 'cur', name: CURRENT_FILE, content: '{"schemaVer' },
+      { id: 'prev', name: PREVIOUS_FILE },
+    ]);
+
+    expect(await makeStore().store.read()).toEqual(BACKUP);
+  });
+
+  it('should read as no backup when every file is broken', async () => {
+    fakeDrive([
+      { id: 'cur', name: CURRENT_FILE, content: 'not json' },
+      { id: 'prev', name: PREVIOUS_FILE, content: '{}' },
+    ]);
+
+    expect(await makeStore().store.read()).toBeNull();
+  });
+
+  it('should not fall back from a backup made by a newer version', async () => {
+    fakeDrive([
+      {
+        id: 'cur',
+        name: CURRENT_FILE,
+        content: JSON.stringify({ ...BACKUP, schemaVersion: 999 }),
+      },
+      { id: 'prev', name: PREVIOUS_FILE },
+    ]);
+
+    await expect(makeStore().store.read()).rejects.toBeInstanceOf(
+      BackupVersionError,
+    );
+  });
+});
+
 describe('DriveBackupStore write', () => {
   it('should drop the old previous, keep the current as previous, then upload', async () => {
     const { calls } = fakeDrive([
@@ -115,6 +173,56 @@ describe('DriveBackupStore write', () => {
   });
 });
 
+describe('DriveBackupStore write keeping a backup', () => {
+  it('should keep the previous backup when there is no current one', async () => {
+    const { calls } = fakeDrive([{ id: 'prev', name: PREVIOUS_FILE }]);
+
+    await makeStore().store.write(BACKUP);
+
+    expect(summary(calls)).toEqual(['GET files', 'POST files']);
+  });
+
+  it('should still have the previous backup when that upload fails', async () => {
+    const { calls, fetchMock } = fakeDrive([
+      { id: 'prev', name: PREVIOUS_FILE },
+    ]);
+    fetchMock.mockImplementationOnce(
+      async (url: string, init: RequestInit = {}) => {
+        calls.push({ method: init.method ?? 'GET', url });
+        return {
+          ok: true,
+          status: 200,
+          json: async () => ({ files: [{ id: 'prev', name: PREVIOUS_FILE }] }),
+        } as Response;
+      },
+    );
+    fetchMock.mockRejectedValueOnce(new TypeError('Network request failed'));
+
+    await expect(makeStore().store.write(BACKUP)).rejects.toMatchObject({
+      reason: 'offline',
+    });
+    expect(calls.some(c => c.method === 'DELETE')).toBe(false);
+  });
+
+  it('should keep the newest current as previous and remove the extra copies', async () => {
+    const { calls } = fakeDrive([
+      { id: 'cur-new', name: CURRENT_FILE },
+      { id: 'cur-old', name: CURRENT_FILE },
+      { id: 'prev', name: PREVIOUS_FILE },
+    ]);
+
+    await makeStore().store.write(BACKUP);
+
+    expect(summary(calls)).toEqual([
+      'GET files',
+      'DELETE prev',
+      'PATCH cur-new',
+      'DELETE cur-old',
+      'POST files',
+    ]);
+  });
+});
+
 describe('DriveBackupStore delete', () => {
   it('should remove the current and previous backups', async () => {
     const { calls } = fakeDrive([
@@ -125,6 +233,23 @@ describe('DriveBackupStore delete', () => {
     await makeStore().store.delete();
 
     expect(summary(calls)).toEqual(['GET files', 'DELETE cur', 'DELETE prev']);
+  });
+
+  it('should remove extra copies too', async () => {
+    const { calls } = fakeDrive([
+      { id: 'cur-new', name: CURRENT_FILE },
+      { id: 'cur-old', name: CURRENT_FILE },
+      { id: 'prev', name: PREVIOUS_FILE },
+    ]);
+
+    await makeStore().store.delete();
+
+    expect(summary(calls)).toEqual([
+      'GET files',
+      'DELETE cur-new',
+      'DELETE cur-old',
+      'DELETE prev',
+    ]);
   });
 });
 

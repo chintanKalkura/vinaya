@@ -1,6 +1,6 @@
 import { BackupFile } from '../types/backup';
 import { BackupStore, BackupStoreError } from './BackupStore';
-import { parseBackupFile } from './schema';
+import { BackupFormatError, parseBackupFile } from './schema';
 
 // The backup in the Drive app-data folder: hidden from the user's Drive and
 // readable only by Vinaya. Plain fetch to the Drive v3 REST API.
@@ -16,6 +16,13 @@ const BOUNDARY = 'vinaya-backup-boundary';
 interface DriveFile {
   id: string;
   name: string;
+}
+
+// Each name's files, newest first. Two backups running at once on an older
+// build could leave more than one file with the same name.
+interface BackupFiles {
+  current: DriveFile[];
+  previous: DriveFile[];
 }
 
 async function failure(response: Response): Promise<BackupStoreError> {
@@ -70,42 +77,55 @@ export class DriveBackupStore implements BackupStore {
     }
   }
 
-  private async list(): Promise<Record<string, DriveFile>> {
+  private async list(): Promise<BackupFiles> {
     const q = encodeURIComponent(
       `name = '${CURRENT_FILE}' or name = '${PREVIOUS_FILE}'`,
     );
     const response = await this.request(
-      `${FILES_URL}?spaces=appDataFolder&q=${q}&fields=files(id,name)`,
+      `${FILES_URL}?spaces=appDataFolder&q=${q}&orderBy=modifiedTime%20desc&fields=files(id,name)`,
     );
     const { files } = (await response.json()) as { files: DriveFile[] };
-    return Object.fromEntries(files.map(file => [file.name, file]));
+    return {
+      current: files.filter(file => file.name === CURRENT_FILE),
+      previous: files.filter(file => file.name === PREVIOUS_FILE),
+    };
   }
 
-  private async remove(file: DriveFile | undefined): Promise<void> {
-    if (file)
-      await this.request(`${FILES_URL}/${file.id}`, { method: 'DELETE' });
+  private async remove(file: DriveFile): Promise<void> {
+    await this.request(`${FILES_URL}/${file.id}`, { method: 'DELETE' });
   }
 
+  // The newest readable backup: the current file, else the previous one. An
+  // unreadable file is skipped so it can't block every backup; when none can
+  // be read it's as if there were no backup, and the next write replaces them.
   async read(): Promise<BackupFile | null> {
-    const files = await this.list();
-    const file = files[CURRENT_FILE] ?? files[PREVIOUS_FILE];
-    if (!file) return null;
-    const response = await this.request(`${FILES_URL}/${file.id}?alt=media`);
-    return parseBackupFile(await response.text());
+    const { current, previous } = await this.list();
+    for (const file of [current[0], previous[0]]) {
+      if (!file) continue;
+      const response = await this.request(`${FILES_URL}/${file.id}?alt=media`);
+      try {
+        return parseBackupFile(await response.text());
+      } catch (error) {
+        if (!(error instanceof BackupFormatError)) throw error;
+      }
+    }
+    return null;
   }
 
   // The current file becomes the previous one before the new one is uploaded,
-  // so a failed upload still leaves the previous backup to read
+  // so a failed upload still leaves the previous backup to read. With no
+  // current file, the previous one stays until the upload succeeds.
   async write(backup: BackupFile): Promise<void> {
-    const files = await this.list();
-    await this.remove(files[PREVIOUS_FILE]);
-    const current = files[CURRENT_FILE];
-    if (current) {
-      await this.request(`${FILES_URL}/${current.id}`, {
+    const { current, previous } = await this.list();
+    const [latest, ...duplicates] = current;
+    if (latest) {
+      for (const file of previous) await this.remove(file);
+      await this.request(`${FILES_URL}/${latest.id}`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ name: PREVIOUS_FILE }),
       });
+      for (const file of duplicates) await this.remove(file);
     }
 
     const metadata = { name: CURRENT_FILE, parents: ['appDataFolder'] };
@@ -128,8 +148,7 @@ export class DriveBackupStore implements BackupStore {
   }
 
   async delete(): Promise<void> {
-    const files = await this.list();
-    await this.remove(files[CURRENT_FILE]);
-    await this.remove(files[PREVIOUS_FILE]);
+    const { current, previous } = await this.list();
+    for (const file of [...current, ...previous]) await this.remove(file);
   }
 }

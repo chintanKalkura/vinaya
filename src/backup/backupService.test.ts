@@ -176,6 +176,42 @@ describe('backupNow', () => {
   });
 });
 
+describe('backupNow run twice at once', () => {
+  it('should run one backup and give both callers its result', async () => {
+    const store = new FakeBackupStore();
+
+    const results = await Promise.all([
+      backupNow(store, NOW),
+      maybeAutoBackup(store, true, NOW),
+    ]);
+
+    expect([results, store.calls]).toEqual([
+      [{ habits: 0, groups: 0 }, true],
+      ['read', 'write'],
+    ]);
+  });
+
+  it('should run again once the first backup has finished', async () => {
+    const store = new FakeBackupStore();
+
+    await backupNow(store, NOW);
+    await backupNow(store, NOW);
+
+    expect(store.calls).toEqual(['read', 'write', 'read', 'write']);
+  });
+
+  it('should run again after a failed backup', async () => {
+    const store = new FakeBackupStore();
+    store.writeError = new BackupStoreError('offline', 'down');
+    await expect(backupNow(store, NOW)).rejects.toThrow('down');
+    store.writeError = null;
+
+    await backupNow(store, NOW);
+
+    expect(store.calls).toEqual(['read', 'write', 'read', 'write']);
+  });
+});
+
 describe('maybeAutoBackup', () => {
   it('should back up when the last backup was 7 days ago', async () => {
     await updateBackupState({ lastBackupAt: NOW - 7 * DAY_MS });

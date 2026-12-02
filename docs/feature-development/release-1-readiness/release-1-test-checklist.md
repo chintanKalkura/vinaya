@@ -117,9 +117,9 @@ Jest rows use a fake `BackupStore` or a fake Drive `fetch`. Manual rows need a P
 | B1 | Sign in, cancel at each step (account picker, Drive permission): nothing breaks, stays signed out | Jest + Manual | Jest: `googleAccount.test.ts` › should return null when the user cancels the account picker, should sign out and return null when the user declines Drive access; `account.test.ts` › should return null and stay signed out when cancelled. Manual |
 | B2 | "Back up now" updates the last backup time | Jest + Manual | Jest: `AccountSection.test.tsx` › should back up when Back up now is pressed; `backupService.test.ts` › should record the backup time and clear an old error. Manual |
 | B3 | Automatic backup at 7+ days (not at 6) | Jest (fake clock) | Jest: `backupService.test.ts` › should back up when the last backup was 7 days ago, should not back up when the last backup was 6 days ago |
-| B4 | Repeated app switches during the first backup plus "Back up now" leave one backup file (R1) | Jest + Manual check of Drive files | No (R1) |
-| B5 | Corrupt current backup file falls back to `.prev` and doesn't block backups (R2) | Jest (fake Drive) | No (R2) |
-| B6 | Upload fails when only `.prev` exists: a backup is still in Drive (R3) | Jest (fake Drive) | No (R3) |
+| B4 | Repeated app switches during the first backup plus "Back up now" leave one backup file (R1) | Jest + Manual check of Drive files | Jest: `backupService.test.ts` › should run one backup and give both callers its result; `driveBackupStore.test.ts` › should keep the newest current as previous and remove the extra copies. Manual: Drive files |
+| B5 | Corrupt current backup file falls back to `.prev` and doesn't block backups (R2) | Jest (fake Drive) | Jest: `driveBackupStore.test.ts` › should fall back to the previous backup when the current one is broken, should read as no backup when every file is broken |
+| B6 | Upload fails when only `.prev` exists: a backup is still in Drive (R3) | Jest (fake Drive) | Jest: `driveBackupStore.test.ts` › should still have the previous backup when that upload fails |
 | B7 | New phone, or uninstall → reinstall → sign in: all habits, groups, logs, streaks, freezes, colours back; "Added n habits and n groups" correct | Jest (merge) + Manual | Jest: `mergeBackup.test.ts` › should bring a backup-only item's full log, should count the habits and groups added from the backup; `backupService.test.ts` › should merge the backup and count what was added. Manual |
 | B8 | Merge: habit created before sign-in kept alongside the backup; phone wins | Jest | Jest: `mergeBackup.test.ts` › should keep an item that is only on the phone, should keep the phone's fields for an item in both |
 | B9 | Deleted habit doesn't come back from an older backup on another phone | Jest | Jest: `mergeBackup.test.ts` › should not add a backup item deleted on the phone, should remove a phone item deleted in the backup |
@@ -205,9 +205,9 @@ All ten confirmed in the code on 2 Dec 2026.
 
 | ID | Issue | Where | Severity | Plan |
 |---|---|---|---|---|
-| R1 | Backups can run at once (auto backup on every foreground, no single-flight) and leave duplicate `vinaya-backup.json` files; `list()` may read the older one | `useAutoBackup.ts`, `backupService.ts`, `driveBackupStore.ts` | Medium | Backup safety PR |
-| R2 | A corrupt current backup file blocks every backup and restore; no fallback to `.prev` | `driveBackupStore.ts` `read()` | Medium | Backup safety PR |
-| R3 | `write()` deletes `.prev` before uploading; if only `.prev` existed and the upload fails, Drive has no backup | `driveBackupStore.ts` `write()` | Medium | Backup safety PR |
+| R1 | Backups can run at once (auto backup on every foreground, no single-flight) and leave duplicate `vinaya-backup.json` files; `list()` may read the older one | `useAutoBackup.ts`, `backupService.ts`, `driveBackupStore.ts` | Medium | Done: backup safety PR |
+| R2 | A corrupt current backup file blocks every backup and restore; no fallback to `.prev` | `driveBackupStore.ts` `read()` | Medium | Done: backup safety PR |
+| R3 | `write()` deletes `.prev` before uploading; if only `.prev` existed and the upload fails, Drive has no backup | `driveBackupStore.ts` `write()` | Medium | Done: backup safety PR |
 | R4 | All habits in one AsyncStorage value; Android can't read a value over ~2 MB (about 30 daily habits × 3 years); then "Couldn't load" with no way out | `habitStorage.ts` | Medium (long-term) | After release 1 (decision 2) |
 | R5 | `ratingOf` + `getCadenceStatus` recomputed over full history for every banner on every render (87 ms for 30 habits × 3 years in Node) | `HabitListRow.tsx`, `GroupCard.tsx`, `useHabitVisual.ts` | Medium | Performance PR (`ratingOf` is already memoized per habit; measure first) |
 | R6 | Three `HabitsScreen.test.tsx` tests fail on a 2-CPU machine at the default 1 s `waitFor`; pass at 5 s | `HabitsScreen.test.tsx` | Low | Small fixes PR |
