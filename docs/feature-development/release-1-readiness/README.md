@@ -22,7 +22,7 @@ Work them in this order. Within a step, any order.
 | | `banner-colours.md` | done |
 | | `habit-group-detail-page.md` | done |
 | 6. Ship | `play-store-release-checklist.md` | reference checklist |
-| | `release-1-test-checklist.md` | in progress: review fixes R1–R3 and R5–R10, Jest gaps, then manual checks (R4 after release 1) |
+| | `release-1-test-checklist.md` | review fixes R1–R3 and R5–R10 and the Jest gaps done; phone checks and Play steps left (R4 after release 1) |
 | 7. After release 1 | `habit-group-detail-page.md`, decision 8 (Rating) | done: five goal-based stars on the page (with How to earn), banners and group cards, and a star burst on marking |
 
 Notes:
