@@ -21,6 +21,12 @@ function markedDates(markers: LogEntry[], todayKey: string): string[] {
 
 // ---- Streaks ----
 
+// Days since 1970 for a date key; the difference of two is daysBetween
+function dayNumber(key: string): number {
+  const [y, m, d] = key.split('-').map(Number);
+  return Date.UTC(y, m - 1, d) / 86400000;
+}
+
 export interface StreakSummary {
   current: number;
   best: number;
@@ -48,10 +54,13 @@ export function streakRuns(
   const frozenBetween = (older: string, newer: string) =>
     frozen.filter(date => date > older && date <= newer).length;
 
+  // Each date's day number, worked out once: years of history are long
+  const days = dates.map(dayNumber);
+
   const runs: StreakRun[] = [];
   let length = 1;
   for (let i = 1; i < dates.length; i++) {
-    const gap = daysBetween(dates[i - 1], dates[i]);
+    const gap = days[i] - days[i - 1];
     if (gap <= w + frozenBetween(dates[i - 1], dates[i])) length += 1;
     else {
       runs.push({ length, end: dates[i - 1] });
