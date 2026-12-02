@@ -4,9 +4,15 @@ import {
   StorageWriteError,
   loadHabitGroups,
   loadHabits,
+  saveHabitGroups,
   saveHabits,
   withStorageQueue,
 } from './habitStorage';
+import { Habit } from '../types/habit';
+import { HabitGroup } from '../types/habitGroup';
+
+const habit = { id: 'h' } as Habit;
+const group = { id: 'g' } as HabitGroup;
 
 beforeEach(async () => {
   jest.restoreAllMocks();
@@ -78,5 +84,55 @@ describe('withStorageQueue', () => {
 
     await expect(failed).rejects.toThrow('x');
     expect(await next).toBe('ok');
+  });
+});
+
+describe('withStorageQueue saving together', () => {
+  it('should save habits and groups in one write when the operation ends', async () => {
+    const multiSet = jest.spyOn(AsyncStorage, 'multiSet');
+    multiSet.mockClear();
+
+    await withStorageQueue(async () => {
+      await saveHabits({ h: habit });
+      await saveHabitGroups({ g: group });
+    });
+
+    expect(multiSet.mock.calls).toEqual([
+      [
+        [
+          ['habits_v2', JSON.stringify({ h: habit })],
+          ['habit_groups_v2', JSON.stringify({ g: group })],
+        ],
+      ],
+    ]);
+  });
+
+  it('should read back what the operation saved before it ends', async () => {
+    const seen = await withStorageQueue(async () => {
+      await saveHabits({ h: habit });
+      return loadHabits();
+    });
+
+    expect(seen).toEqual({ h: habit });
+  });
+
+  it('should save nothing when the operation fails part way', async () => {
+    const failed = withStorageQueue(async () => {
+      await saveHabits({ h: habit });
+      throw new Error('killed');
+    });
+
+    await expect(failed).rejects.toThrow('killed');
+    expect(await loadHabits()).toEqual({});
+  });
+
+  it('should throw StorageWriteError when the write fails', async () => {
+    jest
+      .spyOn(AsyncStorage, 'multiSet')
+      .mockRejectedValueOnce(new Error('disk full'));
+
+    await expect(
+      withStorageQueue(() => saveHabits({ h: habit })),
+    ).rejects.toBeInstanceOf(StorageWriteError);
   });
 });

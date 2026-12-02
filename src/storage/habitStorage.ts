@@ -13,20 +13,47 @@ export class StorageWriteError extends Error {}
 
 let queue: Promise<unknown> = Promise.resolve();
 
+// Collections a queued op has saved, written together when it finishes, so a
+// kill mid-op can't leave habits saved and their groups stale. Null outside
+// a queued op, where saves are written at once.
+let pending: Map<string, string> | null = null;
+
 // Runs storage operations one at a time so read-modify-writes can't overlap.
 // Not re-entrant: an op that enqueues another op waits on itself forever, so
 // only public service entry points enqueue and their internals call unqueued
-// helpers. A failed op doesn't block the ones after it.
+// helpers. A failed op saves nothing and doesn't block the ones after it.
 export function withStorageQueue<T>(op: () => Promise<T>): Promise<T> {
-  const run = queue.then(op);
+  const run = queue.then(async () => {
+    const writes = new Map<string, string>();
+    pending = writes;
+    try {
+      const result = await op();
+      pending = null;
+      if (writes.size > 0) {
+        try {
+          await AsyncStorage.multiSet([...writes]);
+        } catch (e) {
+          throw new StorageWriteError(
+            `Couldn't save ${[...writes.keys()].join(', ')}: ${String(e)}`,
+          );
+        }
+      }
+      return result;
+    } finally {
+      pending = null;
+    }
+  });
   queue = run.catch(() => {});
   return run;
 }
 
 // A missing key is an empty store. A read that throws or doesn't parse is an
 // error, so nothing gets saved over data that couldn't be read. Unparseable
-// data is copied to a backup key first so it can be recovered.
+// data is copied to a backup key first so it can be recovered. Inside a
+// queued op, a collection it already saved reads back as saved.
 async function readCollection<T>(key: string): Promise<Record<string, T>> {
+  const saved = pending?.get(key);
+  if (saved !== undefined) return JSON.parse(saved) as Record<string, T>;
   let raw: string | null;
   try {
     raw = await AsyncStorage.getItem(key);
@@ -48,6 +75,10 @@ async function writeCollection<T>(
   key: string,
   collection: Record<string, T>,
 ): Promise<void> {
+  if (pending) {
+    pending.set(key, JSON.stringify(collection));
+    return;
+  }
   try {
     await AsyncStorage.setItem(key, JSON.stringify(collection));
   } catch (e) {

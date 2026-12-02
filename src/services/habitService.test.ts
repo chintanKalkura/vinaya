@@ -432,13 +432,16 @@ describe('createHabit', () => {
 
   it('should throw and save nothing when the stored habits cannot be read', async () => {
     await AsyncStorage.setItem('habits_v2', '{not json');
-    const setItem = jest.spyOn(AsyncStorage, 'setItem');
-    setItem.mockClear();
+    const multiSet = jest.spyOn(AsyncStorage, 'multiSet');
+    multiSet.mockClear();
 
     await expect(createHabit(draft(), TODAY)).rejects.toBeInstanceOf(
       StorageReadError,
     );
-    expect(setItem.mock.calls.map(([key]) => key)).not.toContain('habits_v2');
+    const keys = multiSet.mock.calls.flatMap(([pairs]) =>
+      pairs.map(([key]) => key),
+    );
+    expect(keys).not.toContain('habits_v2');
   });
 
   it('saves the habit with the defaults', async () => {

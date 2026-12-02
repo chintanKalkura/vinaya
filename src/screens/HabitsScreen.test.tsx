@@ -1031,7 +1031,7 @@ describe('HabitsScreen storage errors', () => {
     const utils = renderInGroupView();
     const pill = await utils.findByTestId('habit-pill-check-no-killing');
     jest
-      .spyOn(AsyncStorage, 'setItem')
+      .spyOn(AsyncStorage, 'multiSet')
       .mockRejectedValueOnce(new Error('disk full'));
 
     fireEvent.press(pill);
@@ -1050,7 +1050,7 @@ describe('HabitsScreen storage errors', () => {
     const form = await utils.findByTestId('new-habit-form');
     fireEvent.changeText(utils.getByTestId('new-habit-name'), 'Morning run');
     jest
-      .spyOn(AsyncStorage, 'setItem')
+      .spyOn(AsyncStorage, 'multiSet')
       .mockRejectedValueOnce(new Error('disk full'));
 
     fireEvent.press(utils.getByTestId('new-habit-create'));
