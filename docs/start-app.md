@@ -47,7 +47,7 @@ export VINAYA_UPLOAD_KEY_ALIAS=vinaya-upload
 ./gradlew bundleRelease
 ```
 
-The build must not print "upload key not configured"; without these variables, release builds are signed with the debug key: fine for your own phone, rejected by Play. Clean up right after:
+Without these variables `bundleRelease` stops with "bundleRelease needs the upload key", and `assembleRelease` signs with the debug key: fine for your own phone, rejected by Play. Clean up right after:
 
 ```bash
 ./gradlew --stop      # the Gradle daemon holds the passwords in memory

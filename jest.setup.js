@@ -47,3 +47,7 @@ jest.mock('react-native-iap', () => ({
   purchaseUpdatedListener: () => ({ remove: () => {} }),
   purchaseErrorListener: () => ({ remove: () => {} }),
 }));
+
+// waitFor and findBy* wait up to 5 s, not 1 s, so screen tests don't fail on
+// a slow machine (review issue R6)
+require('@testing-library/react-native').configure({ asyncUtilTimeout: 5000 });
