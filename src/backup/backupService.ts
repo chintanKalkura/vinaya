@@ -91,13 +91,27 @@ async function mergeIntoLocal(
   };
 }
 
+// The backup running now. A second call while one runs (Back up now during
+// the automatic backup, or several returns to the app) waits for it instead of
+// starting another, which could leave two backup files in Drive.
+let running: Promise<Added> | null = null;
+
 // Downloads, merges (the phone wins) and uploads, so an old phone can't
 // overwrite a newer one. The network calls run outside the storage queue so
 // they never hold up a tap; local data changes only after a good download.
-export async function backupNow(
+export function backupNow(
   store: BackupStore,
   now: number = Date.now(),
 ): Promise<Added> {
+  if (!running) {
+    running = runBackup(store, now).finally(() => {
+      running = null;
+    });
+  }
+  return running;
+}
+
+async function runBackup(store: BackupStore, now: number): Promise<Added> {
   try {
     const remote = await store.read();
     const merged = await withStorageQueue(() => mergeIntoLocal(remote, now));
