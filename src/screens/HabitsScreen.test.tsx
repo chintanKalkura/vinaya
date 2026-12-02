@@ -14,6 +14,7 @@ import {
   loadHabits,
   saveHabitGroups,
   saveHabits,
+  withStorageQueue,
 } from '../storage/habitStorage';
 import { Habit } from '../types/habit';
 import { HabitGroup } from '../types/habitGroup';
@@ -169,6 +170,21 @@ describe('HabitsScreen', () => {
     await waitFor(() => {
       expect(pill.props.accessibilityState.checked).toBe(false);
     });
+  });
+
+  it('leaves a habit unmarked after a fast double tap', async () => {
+    await seed({ 'no-killing': makeHabit() }, { precepts: makeGroup() });
+    const { findByTestId } = renderInGroupView();
+    const pill = await findByTestId('habit-pill-check-no-killing');
+
+    fireEvent.press(pill);
+    fireEvent.press(pill);
+    await withStorageQueue(async () => {}); // both taps saved
+
+    await waitFor(() =>
+      expect(pill.props.accessibilityState.checked).toBe(false),
+    );
+    expect((await loadHabits())['no-killing'].history).toEqual([]);
   });
 
   it('opens the Hours Entry Modal when an Hours habit is tapped', async () => {

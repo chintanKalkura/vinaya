@@ -114,52 +114,63 @@ async function saveAndSync(habit: Habit, todayKey: string): Promise<Habit> {
   return updated;
 }
 
+// Unqueued; called inside a queued mark, unmark or toggle
+async function setMarkedToday(
+  habitId: string,
+  todayKey: string,
+  marked: boolean | 'toggle',
+): Promise<Habit> {
+  const habits = await loadHabits();
+  const habit = loadMarkableHabit(habits, habitId);
+  const isMarked = habit.recentLog.some(entry => entry.date === todayKey);
+  const shouldMark = marked === 'toggle' ? !isMarked : marked;
+  if (shouldMark === isMarked) return habit;
+
+  if (shouldMark) {
+    const entry: LogEntry = { date: todayKey, kind: 'marker', value: 1 };
+    return saveAndSync(
+      {
+        ...habit,
+        recentLog: [entry, ...habit.recentLog].slice(
+          0,
+          DEFAULT_HABIT_LIMITS.recentLogSize,
+        ),
+        history: [...habit.history, entry],
+      },
+      todayKey,
+    );
+  }
+  return saveAndSync(
+    {
+      ...habit,
+      recentLog: habit.recentLog.filter(entry => entry.date !== todayKey),
+      history: habit.history.filter(entry => entry.date !== todayKey),
+    },
+    todayKey,
+  );
+}
+
 export function markHabitDone(
   habitId: string,
   todayKey: string = toDateKey(new Date()),
 ): Promise<Habit> {
-  return withStorageQueue(async () => {
-    const habits = await loadHabits();
-    const habit = loadMarkableHabit(habits, habitId);
-
-    if (habit.recentLog.some(entry => entry.date === todayKey)) {
-      return habit;
-    }
-
-    const entry: LogEntry = { date: todayKey, kind: 'marker', value: 1 };
-    const updated: Habit = {
-      ...habit,
-      recentLog: [entry, ...habit.recentLog].slice(
-        0,
-        DEFAULT_HABIT_LIMITS.recentLogSize,
-      ),
-      history: [...habit.history, entry],
-    };
-
-    return saveAndSync(updated, todayKey);
-  });
+  return withStorageQueue(() => setMarkedToday(habitId, todayKey, true));
 }
 
 export function unmarkHabitDone(
   habitId: string,
   todayKey: string = toDateKey(new Date()),
 ): Promise<Habit> {
-  return withStorageQueue(async () => {
-    const habits = await loadHabits();
-    const habit = loadMarkableHabit(habits, habitId);
+  return withStorageQueue(() => setMarkedToday(habitId, todayKey, false));
+}
 
-    if (!habit.recentLog.some(entry => entry.date === todayKey)) {
-      return habit;
-    }
-
-    const updated: Habit = {
-      ...habit,
-      recentLog: habit.recentLog.filter(entry => entry.date !== todayKey),
-      history: habit.history.filter(entry => entry.date !== todayKey),
-    };
-
-    return saveAndSync(updated, todayKey);
-  });
+// Marks or unmarks today from what is saved, not from what the screen last
+// showed, so a fast double tap marks then unmarks (review issue R8)
+export function toggleHabitDone(
+  habitId: string,
+  todayKey: string = toDateKey(new Date()),
+): Promise<Habit> {
+  return withStorageQueue(() => setMarkedToday(habitId, todayKey, 'toggle'));
 }
 
 export function setHabitHours(
