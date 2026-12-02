@@ -83,7 +83,13 @@ def uploadKeyConfigured = [
     'VINAYA_UPLOAD_KEY_PASSWORD',
 ].every { uploadKeyProperty(it) }
 
+// A Play bundle signed with the debug key is rejected by Play, so bundleRelease
+// stops without the upload key; assembleRelease still builds a debug-signed
+// APK for your own phone
 if (!uploadKeyConfigured) {
+    if (gradle.startParameter.taskNames.any { it.toLowerCase().contains('bundlerelease') }) {
+        throw new GradleException('Vinaya: bundleRelease needs the upload key. Set the VINAYA_UPLOAD_* variables, see docs/start-app.md.')
+    }
     logger.warn('Vinaya: upload key not configured, release builds are signed with the debug key (not accepted by Play). See docs/start-app.md.')
 }
 
@@ -125,8 +131,8 @@ android {
             signingConfig signingConfigs.debug
         }
         release {
-            // Without the upload key, release builds use the debug key, for
-            // installing on your own phone only; Play rejects them
+            // Without the upload key, release APKs use the debug key, for
+            // installing on your own phone only; bundleRelease stops above
             signingConfig uploadKeyConfigured ? signingConfigs.release : signingConfigs.debug
             minifyEnabled enableProguardInReleaseBuilds
             shrinkResources enableProguardInReleaseBuilds
