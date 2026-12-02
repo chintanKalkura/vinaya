@@ -181,7 +181,7 @@ One-off steps, all manual. Track as done / not done. None done as of 2 Dec 2026.
 | L7 | Android OAuth clients: debug, upload and Play App Signing SHA-1s | No |
 | L8 | Upload keystore created, backed up in two places, `VINAYA_UPLOAD_*` set | No |
 | L9 | `com.vinaya` free on Play before first upload | No |
-| L10 | App label "Vinaya" (decision 3); `versionCode` / `versionName` | No |
+| L10 | App label "Vinaya" (decision 3, done in the code); `versionCode` / `versionName` | No |
 | L11 | Launcher icon is your own or licensed | No |
 | L12 | `bundleRelease`; Play App Signing enrolled on first upload | No |
 | L13 | Merged release manifest: Play Billing Library 8+, only INTERNET and BILLING (plus library additions) | No |
@@ -210,8 +210,8 @@ All ten confirmed in the code on 2 Dec 2026.
 | R3 | `write()` deletes `.prev` before uploading; if only `.prev` existed and the upload fails, Drive has no backup | `driveBackupStore.ts` `write()` | Medium | Done: backup safety PR |
 | R4 | All habits in one AsyncStorage value; Android can't read a value over ~2 MB (about 30 daily habits × 3 years); then "Couldn't load" with no way out | `habitStorage.ts` | Medium (long-term) | After release 1 (decision 2) |
 | R5 | `ratingOf` + `getCadenceStatus` recomputed over full history for every banner on every render (87 ms for 30 habits × 3 years in Node) | `HabitListRow.tsx`, `GroupCard.tsx`, `useHabitVisual.ts` | Medium | Done: performance PR. Measured 2 Dec 2026 in Node, 30 habits × 3 years: the rating took 32 ms (mostly `streakRuns`), now 15 ms; status 3 ms. After a save, reload keeps the objects of unchanged habits and groups, so only the changed ones recompute |
-| R6 | Three `HabitsScreen.test.tsx` tests fail on a 2-CPU machine at the default 1 s `waitFor`; pass at 5 s | `HabitsScreen.test.tsx` | Low | Small fixes PR |
-| R7 | Release build falls back to the debug key when the upload key isn't set | `android/app/build.gradle` | Low | Small fixes PR: `bundleRelease` fails without the upload key |
+| R6 | Three `HabitsScreen.test.tsx` tests fail on a 2-CPU machine at the default 1 s `waitFor`; pass at 5 s | `HabitsScreen.test.tsx` | Low | Done: `asyncUtilTimeout` 5 s in `jest.setup.js` |
+| R7 | Release build falls back to the debug key when the upload key isn't set | `android/app/build.gradle` | Low | Done: `bundleRelease` stops without the upload key; `assembleRelease` still builds a debug-signed APK |
 | R8 | Fast double tap uses stale state: mark then unmark leaves it marked | `HabitsData.tsx` `toggleHabit` | Low | Done: marking safety PR |
 | R9 | Habits and groups saved as two writes; a kill between them leaves the group stale until the next re-check | `habitStorage.ts` | Low | Done: marking safety PR |
-| R10 | Launcher label is lowercase "vinaya" | `strings.xml` | Low | Small fixes PR: "Vinaya" (decision 3) |
+| R10 | Launcher label is lowercase "vinaya" | `strings.xml` | Low | Done: "Vinaya" (decision 3) |
