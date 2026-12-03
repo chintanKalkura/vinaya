@@ -51,6 +51,22 @@ describe('AboutScreen', () => {
     expect(openURL).toHaveBeenCalledWith('https://example.com/privacy');
   });
 
+  it('should open the published privacy and deletion pages by default', () => {
+    const openURL = jest
+      .spyOn(Linking, 'openURL')
+      .mockResolvedValue(undefined as never);
+    openURL.mockClear(); // the jest preset's Linking mock keeps earlier calls
+    const { getByTestId } = render(<AboutScreen onBack={() => {}} />);
+
+    fireEvent.press(getByTestId('about-privacy'));
+    fireEvent.press(getByTestId('about-deletion'));
+
+    expect(openURL.mock.calls).toEqual([
+      ['https://ckappstudio.github.io/vinaya-sites/privacy.html'],
+      ['https://ckappstudio.github.io/vinaya-sites/delete-account.html'],
+    ]);
+  });
+
   it('should go back from the header arrow', () => {
     const onBack = jest.fn();
     const { getByTestId } = render(<AboutScreen onBack={onBack} />);

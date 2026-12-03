@@ -1,5 +1,8 @@
-// Pages Play requires, linked from Profile → About. NOT WIRED YET: the rows show
-// but open nothing until these are set, once the pages are published
+// Pages Play requires, linked from Profile → About. Published from the public
+// ckappstudio/vinaya-sites repo with GitHub Pages; update them there when the
+// app's data handling changes
 // (docs/feature-development/release-1-readiness/play-store-release-checklist.md)
-export const PRIVACY_POLICY_URL: string | null = null;
-export const ACCOUNT_DELETION_URL: string | null = null;
+export const PRIVACY_POLICY_URL: string | null =
+  'https://ckappstudio.github.io/vinaya-sites/privacy.html';
+export const ACCOUNT_DELETION_URL: string | null =
+  'https://ckappstudio.github.io/vinaya-sites/delete-account.html';
