@@ -14,9 +14,10 @@ Vinaya 1.0 live on Google Play from a personal developer account.
 - [ ] Payments profile set up as a **merchant** so you can sell the support products: bank account and tax details. Once you sell in-app products from a personal account, your legal name and address are shown on the store listing.
 
 ## 2. Websites you need (free: GitHub Pages works)
-- [ ] **Privacy policy**: what's stored on the phone, the optional Google sign-in, backup to the user's own Drive (`drive.appdata`), Play purchase handling, no ads, no analytics (update if that changes), contact email.
-- [ ] **Account deletion page**: in-app path and the no-app path (`google-drive-backup.md`, decision 10).
-- [ ] **Wire both pages into the app**: set `PRIVACY_POLICY_URL` and `ACCOUNT_DELETION_URL` in `src/config/links.ts` (Profile → About shows the links but opens nothing until then).
+Done 3 Dec 2026: published from the public `ckappstudio/vinaya-sites` repo with GitHub Pages, developer name CkAppStudio, contact `ckappstudio26@gmail.com`. Update the pages (and their date) before any release that changes what data the app uses.
+- [x] **Privacy policy**: what's stored on the phone, the optional Google sign-in, backup to the user's own Drive (`drive.appdata`), Play purchase handling, no ads, no analytics (update if that changes), contact email.
+- [x] **Account deletion page**: in-app path and the no-app path (`google-drive-backup.md`, decision 10).
+- [x] **Wire both pages into the app**: `PRIVACY_POLICY_URL` and `ACCOUNT_DELETION_URL` in `src/config/links.ts`, opened from Profile → About.
 
 ## 3. Google Cloud (for sign-in and Drive)
 - [ ] Project created; Drive API enabled.
