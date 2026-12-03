@@ -31,4 +31,20 @@ describe('playBillingClient', () => {
       { id: 'support_49', price: '₹49.00' },
     ]);
   });
+
+  it('should leave out products Play could not find', async () => {
+    (fetchProducts as jest.Mock).mockResolvedValueOnce([
+      { id: 'support_49', displayPrice: '₹49.00', productStatusAndroid: 'ok' },
+      { id: 'support_99', displayPrice: '', productStatusAndroid: 'not-found' },
+      { id: 'support_199', displayPrice: '' },
+    ]);
+
+    expect(
+      await playBillingClient.loadProducts([
+        'support_49',
+        'support_99',
+        'support_199',
+      ]),
+    ).toEqual([{ id: 'support_49', price: '₹49.00' }]);
+  });
 });
