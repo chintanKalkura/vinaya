@@ -2,13 +2,17 @@
 
 Every check from the v2 review (27 Nov 2026): the phone tests, the review issues, and the Play Store steps. One row per check, with an ID to refer to it by.
 
-Status: Covered filled on 2 Dec 2026. Manual rows are marked by the owner.
+Status: Covered filled on 2 Dec 2026. Phone checks marked by the owner on 3 Dec 2026.
 
-## Summary (2 Dec 2026)
+## Summary (3 Dec 2026)
 - **Jest only (31 rows):** done.
-- **Jest plus a phone check (21 rows):** H9, G6, D1, D2, P1, P5, C1, B1, B2, B4, B7, B10, B11, B13, $1–$5, A1, X1.
-- **Partly, the rest on a phone (3 rows):** H5 (force-stop), D3 (time zone or clock change), C2 (theme switch with the app open, bar icons).
-- **Phone only (10 rows):** S1, S2, G4, A2, N1–N5, X2.
+- **Phone checks done (23 rows, 3 Dec 2026):** S2, H5, G4, G6, P1, P5, C1, C2, B1, B2, B4, B7, B10, B11, B13, A1, A2, N1–N3, N5, X1, X2.
+- **Phone checks left (11 rows):**
+  - S1: needs a build installed from the internal track (L22).
+  - H9: turn on Settings → Accessibility → Remove animations, mark a habit: no star burst.
+  - N4: turn on Developer options → Don't keep activities, leave the app and come back.
+  - D1–D3: date rollover, tested later.
+  - $1–$5: Support the developer; needs the products in Play Console (L16) and a build from Play.
 - **Play Store (L1–L26):** none done.
 - **Review issues:** R1–R3 and R5–R10 fixed; R4 after release 1.
 
@@ -24,7 +28,7 @@ Status: Covered filled on 2 Dec 2026. Manual rows are marked by the owner.
 1. **Find what's already covered.** For each row, search the Jest tests (`src/**/*.test.ts(x)`, `__tests__/`) and the specs' acceptance criteria in this folder. Fill **Covered** with a short status, so the tables stay narrow enough for Android Studio's preview:
    - `Jest` when an automated test already checks it,
    - `Jest + Manual` when a test checks the logic and a phone check is still needed,
-   - `Manual` when it needs a phone; the owner adds the date once tested (don't guess),
+   - `Manual` when it needs a phone; the owner adds the date once tested, e.g. `Manual: 3 Dec 2026` (don't guess),
    - `Partly` when a test covers some of it and the rest needs a phone,
    - `No`.
 
@@ -43,7 +47,7 @@ Review issues (R1–R10) are in the last section; some rows test them.
 | ID | Check | Can automate with | Covered |
 |---|---|---|---|
 | S1 | Test the release build with R8 on (`bundleRelease`, installed from the internal track), not only debug | Manual | Manual |
-| S2 | One pass with the dev seed (many habits, long history) and one on a fresh install | Manual | Manual |
+| S2 | One pass with the dev seed (many habits, long history) and one on a fresh install | Manual | Manual: 3 Dec 2026 |
 
 ## 2. First launch and empty state (`how-to-use.md`)
 
@@ -68,7 +72,7 @@ Tests:
 | H2 | Create Hours habits; Daily Target Hours 1–24 | Jest | Jest |
 | H3 | Only the check circle marks; tapping name, streak or empty space opens the detail page and marks nothing; same for pills (`usability-fixes.md`) | Jest | Jest |
 | H4 | Hours: only the bar opens the Hours modal; 0 clears; 24 works | Jest | Jest |
-| H5 | Tap 5 habits as fast as possible, force-stop, reopen: all 5 saved (`storage-write-safety.md`) | Jest + Manual | Partly |
+| H5 | Tap 5 habits as fast as possible, force-stop, reopen: all 5 saved (`storage-write-safety.md`) | Jest + Manual | Jest + Manual: 3 Dec 2026 |
 | H6 | Fast double tap on the same check (R8) | Jest | Jest |
 | H7 | Edit habit: values load; Save disabled until a change; type locked; no group row; streaks kept | Jest | Jest |
 | H8 | Delete from banner ⋮ and edit-form ⋮; confirmation asks first (decision 5) | Jest | Jest |
@@ -92,9 +96,9 @@ Tests:
 | G1 | Create each type: Required, Any, All, Hours; Hours habits can join Required/Any/All; Checkmark greyed for Hours groups | Jest | Jest |
 | G2 | Mixed Any group completes when an Hours member hits its target; All group with an Hours member below target doesn't | Jest | Jest |
 | G3 | "+ Create Group" from the habit form and "Create Habit" from the group form return with the new item selected | Jest | Jest |
-| G4 | Keyboard doesn't open on return from Create Habit to the group form (parked bug) | Manual | Manual |
+| G4 | Keyboard doesn't open on return from Create Habit to the group form (parked bug) | Manual | Manual: 3 Dec 2026 |
 | G5 | Deleting a group keeps its habits; deleting a habit removes it from all groups | Jest | Jest |
-| G6 | Group status icon doesn't look tappable | Jest + Manual look | Jest + Manual |
+| G6 | Group status icon doesn't look tappable | Jest + Manual look | Jest + Manual: 3 Dec 2026 |
 
 Tests:
 - **G1**: Jest: `NewHabitGroupForm.test.tsx` › should submit every field, should grey out only Checkmark habits, and only for Hours groups; `habitService.test.ts` › lets an Hours habit join an All group; `habitGroupService.test.ts` › rejects a habit the group type cannot take
@@ -131,11 +135,11 @@ Tests:
 
 | ID | Check | Can automate with | Covered |
 |---|---|---|---|
-| P1 | Habit and group pages: streaks (current, best, previous), completion rate, trend graph, heatmap, history ranges, hours per day, members on group page, rating stars and How to earn | Jest (values) + Manual look | Jest + Manual |
+| P1 | Habit and group pages: streaks (current, best, previous), completion rate, trend graph, heatmap, history ranges, hours per day, members on group page, rating stars and How to earn | Jest (values) + Manual look | Jest + Manual: 3 Dec 2026 |
 | P2 | Edit past days: range per cadence (7/15/60/180), nothing on creation day, Save/Discard, Hours stepper | Jest | Jest |
 | P3 | After editing past days, the group's results on those dates and its freezes update | Jest | Jest |
 | P4 | Delete an item while its page is open: back to Habits | Jest | Jest |
-| P5 | Back keeps the Habits view, filters and scroll position | Jest + Manual | Jest + Manual |
+| P5 | Back keeps the Habits view, filters and scroll position | Jest + Manual | Jest + Manual: 3 Dec 2026 |
 
 Tests:
 - **P1**: Jest: `pageStats.test.ts`, `history.test.ts`, `sections.test.tsx`, `HabitDetailScreen.test.tsx` › should show the stats sections…, should list a group's members, opening their pages. Manual: look
@@ -159,8 +163,8 @@ Tests:
 
 | ID | Check | Can automate with | Covered |
 |---|---|---|---|
-| C1 | Each completion colour on border, card tint, streak, check, bar, icons; frozen and not-complete unchanged | Jest + Manual look | Jest + Manual |
-| C2 | Light, dark, system themes; switching the phone theme with the app open; status and nav bar icons readable | Manual | Partly |
+| C1 | Each completion colour on border, card tint, streak, check, bar, icons; frozen and not-complete unchanged | Jest + Manual look | Jest + Manual: 3 Dec 2026 |
+| C2 | Light, dark, system themes; switching the phone theme with the app open; status and nav bar icons readable | Manual | Jest + Manual: 3 Dec 2026 |
 | C3 | Week start changes detail-page calendars and Edit past days | Jest | Jest |
 
 Tests:
@@ -174,19 +178,19 @@ Jest rows use a fake `BackupStore` or a fake Drive `fetch`. Manual rows need a P
 
 | ID | Check | Can automate with | Covered |
 |---|---|---|---|
-| B1 | Sign in, cancel at each step (account picker, Drive permission): nothing breaks, stays signed out | Jest + Manual | Jest + Manual |
-| B2 | "Back up now" updates the last backup time | Jest + Manual | Jest + Manual |
+| B1 | Sign in, cancel at each step (account picker, Drive permission): nothing breaks, stays signed out | Jest + Manual | Jest + Manual: 3 Dec 2026 |
+| B2 | "Back up now" updates the last backup time | Jest + Manual | Jest + Manual: 3 Dec 2026 |
 | B3 | Automatic backup at 7+ days (not at 6) | Jest (fake clock) | Jest |
-| B4 | Repeated app switches during the first backup plus "Back up now" leave one backup file (R1) | Jest + Manual check of Drive files | Jest + Manual |
+| B4 | Repeated app switches during the first backup plus "Back up now" leave one backup file (R1) | Jest + Manual check of Drive files | Jest + Manual: 3 Dec 2026 |
 | B5 | Corrupt current backup file falls back to `.prev` and doesn't block backups (R2) | Jest (fake Drive) | Jest |
 | B6 | Upload fails when only `.prev` exists: a backup is still in Drive (R3) | Jest (fake Drive) | Jest |
-| B7 | New phone, or uninstall → reinstall → sign in: all habits, groups, logs, streaks, freezes, colours back; "Added n habits and n groups" correct | Jest (merge) + Manual | Jest + Manual |
+| B7 | New phone, or uninstall → reinstall → sign in: all habits, groups, logs, streaks, freezes, colours back; "Added n habits and n groups" correct | Jest (merge) + Manual | Jest + Manual: 3 Dec 2026 |
 | B8 | Merge: habit created before sign-in kept alongside the backup; phone wins | Jest | Jest |
 | B9 | Deleted habit doesn't come back from an older backup on another phone | Jest | Jest |
-| B10 | Airplane mode + "Back up now": clear error; next open retries | Jest + Manual | Jest + Manual |
-| B11 | Access removed in Google Account → "Sign in again" message | Jest + Manual | Jest + Manual |
+| B10 | Airplane mode + "Back up now": clear error; next open retries | Jest + Manual | Jest + Manual: 3 Dec 2026 |
+| B11 | Access removed in Google Account → "Sign in again" message | Jest + Manual | Jest + Manual: 3 Dec 2026 |
 | B12 | Sign out keeps the phone's data | Jest | Jest |
-| B13 | "Delete backup and sign out": backup gone (Drive → Manage apps shows no hidden app data); phone data kept | Jest + Manual (Drive check) | Jest + Manual |
+| B13 | "Delete backup and sign out": backup gone (Drive → Manage apps shows no hidden app data); phone data kept | Jest + Manual (Drive check) | Jest + Manual: 3 Dec 2026 |
 
 Tests:
 - **B1**: Jest: `googleAccount.test.ts` › should return null when the user cancels the account picker, should sign out and return null when the user declines Drive access; `account.test.ts` › should return null and stay signed out when cancelled. Manual
@@ -228,8 +232,8 @@ Tests:
 
 | ID | Check | Can automate with | Covered |
 |---|---|---|---|
-| A1 | TalkBack reads each habit with name, state, streak, hours; group cards with type and state; decorative icons skipped | Jest (labels, roles) + Manual listen | Jest + Manual |
-| A2 | Largest font size + largest display size: no clipping on banners, forms, sheets, bottom menu, detail page | Manual look | Manual |
+| A1 | TalkBack reads each habit with name, state, streak, hours; group cards with type and state; decorative icons skipped | Jest (labels, roles) + Manual listen | Jest + Manual: 3 Dec 2026 |
+| A2 | Largest font size + largest display size: no clipping on banners, forms, sheets, bottom menu, detail page | Manual look | Manual: 3 Dec 2026 |
 | A3 | Remove animations on: motion reduced | Jest | Jest |
 
 Tests:
@@ -240,11 +244,11 @@ Tests:
 
 | ID | Check | Can automate with | Covered |
 |---|---|---|---|
-| N1 | Gesture and 3-button navigation: bottom menu clears both; FAB doesn't overlap | Manual look | Manual |
-| N2 | Back on every screen, sheet, modal, form; Back on another tab → Habits; Back on Habits leaves | Manual | Manual |
-| N3 | Rotation and split-screen (orientation stays unlocked, decision 4) | Manual | Manual |
+| N1 | Gesture and 3-button navigation: bottom menu clears both; FAB doesn't overlap | Manual look | Manual: 3 Dec 2026 |
+| N2 | Back on every screen, sheet, modal, form; Back on another tab → Habits; Back on Habits leaves | Manual | Manual: 3 Dec 2026 |
+| N3 | Rotation and split-screen (orientation stays unlocked, decision 4) | Manual | Manual: 3 Dec 2026 |
 | N4 | "Don't keep activities": leave and return, no crash, open forms handled | Manual | Manual |
-| N5 | Battery saver and low storage: saves work or a save error shows | Manual | Manual |
+| N5 | Battery saver and low storage: saves work or a save error shows | Manual | Manual: 3 Dec 2026 |
 
 Tests:
 - **N1**: Jest checks the inset maths: `BottomMenu.test.tsx` › pads the bottom by the bottom inset
@@ -254,8 +258,8 @@ Tests:
 
 | ID | Check | Can automate with | Covered |
 |---|---|---|---|
-| X1 | ~30 habits with a few years of history: scroll, mark, switch views, no lag after taps | Jest (time budget for `ratingOf` + `getCadenceStatus`) + Manual feel | Jest + Manual |
-| X2 | Cold start time with the same data | Manual | Manual |
+| X1 | ~30 habits with a few years of history: scroll, mark, switch views, no lag after taps | Jest (time budget for `ratingOf` + `getCadenceStatus`) + Manual feel | Jest + Manual: 3 Dec 2026 |
+| X2 | Cold start time with the same data | Manual | Manual: 3 Dec 2026 |
 
 Tests:
 - **X1**: Jest: `rating.test.ts` › should rate 30 daily habits with 3 years of history quickly; `keepUnchanged.test.ts`. Manual: feel
