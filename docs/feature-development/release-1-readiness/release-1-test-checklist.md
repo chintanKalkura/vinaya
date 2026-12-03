@@ -6,10 +6,9 @@ Status: Covered filled on 2 Dec 2026. Phone checks marked by the owner on 3 Dec 
 
 ## Summary (3 Dec 2026)
 - **Jest only (31 rows):** done.
-- **Phone checks done (25 rows, 3 Dec 2026):** S2, H5, H9, G4, G6, P1, P5, C1, C2, B1, B2, B4, B7, B10, B11, B13, A1, A2, N1–N5, X1, X2. N4 crashed on return; marked done with the `MainActivity.kt` fix, to re-open if it crashes again.
-- **Phone checks left (9 rows):**
+- **Phone checks done (28 rows, 3 Dec 2026):** S2, H5, H9, G4, G6, D1–D3, P1, P5, C1, C2, B1, B2, B4, B7, B10, B11, B13, A1, A2, N1–N5, X1, X2. N4 crashed on return; marked done with the `MainActivity.kt` fix, to re-open if it crashes again.
+- **Phone checks left (6 rows):**
   - S1: needs a build installed from the internal track (L22).
-  - D1–D3: date rollover, tested later.
   - $1–$5: Support the developer; needs the products in Play Console (L16) and a build from Play.
 - **Play Store (L1–L26):** none done.
 - **Review issues:** R1–R3 and R5–R10 fixed; R4 after release 1.
@@ -94,7 +93,7 @@ Tests:
 | G1 | Create each type: Required, Any, All, Hours; Hours habits can join Required/Any/All; Checkmark greyed for Hours groups | Jest | Jest |
 | G2 | Mixed Any group completes when an Hours member hits its target; All group with an Hours member below target doesn't | Jest | Jest |
 | G3 | "+ Create Group" from the habit form and "Create Habit" from the group form return with the new item selected | Jest | Jest |
-| G4 | Keyboard doesn't open on return from Create Habit to the group form (parked bug) | Manual | Manual: 3 Dec 2026 |
+| G4 | Keyboard doesn't open on return from Create Habit to the group form (bug closed 3 Dec 2026: didn't reproduce) | Manual | Manual: 3 Dec 2026 |
 | G5 | Deleting a group keeps its habits; deleting a habit removes it from all groups | Jest | Jest |
 | G6 | Group status icon doesn't look tappable | Jest + Manual look | Jest + Manual: 3 Dec 2026 |
 
@@ -120,9 +119,9 @@ Tests:
 
 | ID | Check | Can automate with | Covered |
 |---|---|---|---|
-| D1 | App open overnight, mark in the morning: saved to the morning's date | Jest + Manual once | Jest + Manual |
-| D2 | App in background overnight, resume: yesterday's marks show unmarked today; freezes applied | Jest + Manual | Jest + Manual |
-| D3 | Change time zone or clock in Android settings, resume: day updates | Manual | Partly |
+| D1 | App open overnight, mark in the morning: saved to the morning's date | Jest + Manual once | Jest + Manual: 3 Dec 2026 |
+| D2 | App in background overnight, resume: yesterday's marks show unmarked today; freezes applied | Jest + Manual | Jest + Manual: 3 Dec 2026 |
+| D3 | Change time zone or clock in Android settings, resume: day updates | Manual | Jest + Manual: 3 Dec 2026 |
 
 Tests:
 - **D1**: Jest: `useToday.test.ts` › should update at midnight while the app is open; `HabitsScreen.test.tsx` › saves Done to the new day and keeps the old day. Manual: once
