@@ -1,6 +1,6 @@
 # Release: Google Play account setup and release checklist.
 
-Status: reference checklist. Not code; tick items off as they're done. Rules checked on 16 Nov 2026; re-check Google's pages before each step, they change.
+Status: **pending**, the only release 1 work left (3 Dec 2026). Not code; tick items off as they're done. Rules checked on 16 Nov 2026; re-check Google's pages before each step, they change. Holds the Play steps and the phone checks that need a Play-installed build, moved here from `release-1-test-checklist.md` (S1, $1–$5) on 3 Dec 2026.
 
 ## Goal
 Vinaya 1.0 live on Google Play from a personal developer account.
@@ -24,9 +24,13 @@ Vinaya 1.0 live on Google Play from a personal developer account.
 - [ ] Android OAuth clients for the debug key, upload key and Play App Signing key SHA-1s.
 
 ## 4. App build (`release-build-config.md`)
-- [ ] Upload key created and backed up somewhere safe; Play App Signing enrolled on first upload.
+- [ ] Upload key created and backed up in two places; `VINAYA_UPLOAD_*` set locally. Never commit the key or leave it in the repo. Play App Signing enrolled on first upload.
+- [ ] `com.vinaya` is free on Play before the first upload.
+- [x] App label "Vinaya" (done in the code, 2 Dec 2026).
+- [ ] Launcher icon is your own or licensed.
 - [ ] Signed AAB from `bundleRelease`, target SDK 36, Billing Library 8+.
-- [ ] `versionCode` bumped for every upload.
+- [ ] `versionCode` bumped for every upload; `versionName` set.
+- [ ] Merged release manifest has only the INTERNET and BILLING permissions (plus any that libraries add).
 
 ## 5. App in Play Console
 - [ ] Create app: name, default language, App, Free.
@@ -39,13 +43,21 @@ Vinaya 1.0 live on Google Play from a personal developer account.
   - [ ] Target audience: adults (18+ or 13+), not children, to stay out of the Families programme
   - [ ] Data safety: answer for Google sign-in (email/name used for sign-in), backup to the user's Drive, and purchases through Play. Check Google's Data safety guidance on what counts as "collected" when data goes to the user's own Drive and not to your servers.
   - [ ] Data deletion: account deletion URL
-- [ ] In-app products `support_49`, `support_99`, `support_199`, `support_399` created as one-time consumables and active (no other tiers).
+  - [ ] Health apps declaration (likely "no health features"; your call)
+  - [ ] Financial features declaration: none
+- [ ] In-app products `support_49`, `support_99`, `support_199`, `support_399` created as one-time consumables, priced in INR, and active (no other tiers).
 - [ ] A test purchase by a license tester on an internal-track build: thank-you shows, the same amount can be bought again; a UPI payment shows Payment pending.
 
 ## 6. Internal testing (no review, quick)
 - [ ] Upload the AAB to the internal track; install on your phone from Play.
 - [ ] Check Google sign-in works on the Play-installed build (catches a missing Play App Signing SHA-1).
-- [ ] Add license testers; make test purchases for each tier; check pending and cancel.
+- [ ] One pass through the main flows on the Play-installed release build (code shrinking on), not only debug (was S1).
+- [ ] Add license testers; make test purchases for each tier (was $1–$5):
+  - [ ] All 4 amounts show Play's prices; each can be bought and shows the thank-you
+  - [ ] The same amount can be bought again
+  - [ ] Cancel the purchase sheet: no extra message
+  - [ ] Pending (slow test card or UPI): "Payment pending", then completed when it goes through
+  - [ ] Kill the app mid-purchase and reopen: the purchase is completed at start-up
 - [ ] Back up, uninstall, reinstall, sign in: data comes back.
 
 ## 7. Closed testing (required for new personal accounts)
@@ -57,7 +69,7 @@ Vinaya 1.0 live on Google Play from a personal developer account.
 ## 8. Production
 - [ ] Apply for production access: answer the questions about the test, the app and its readiness. A decision usually takes a few days.
 - [ ] Production release with a staged rollout (e.g. 20% → 100%).
-- [ ] Watch Android vitals (crash and ANR rates) and reviews in the first week.
+- [ ] Watch Android vitals (crash and ANR rates) and reviews in the first week (the app has no crash reporting of its own).
 
 ## Acceptance criteria
 - [ ] Vinaya is live on Google Play, installable by anyone
