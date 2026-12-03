@@ -70,4 +70,4 @@ Users who sign in with Google get a weekly backup of their habits to their own G
 - [x] Signed in, a backup happens within a day of being 7 days old, and "Back up now" works *(checked on a real phone, 3 Dec 2026)*
 - [x] Signing in on a new phone brings back all habits, groups, logs and streaks *(checked on a real phone, 3 Dec 2026)*
 - [x] Restoring onto a phone with data keeps the phone's changes and doesn't bring back deleted items *(covered by the merge tests)*
-- [ ] "Delete backup and sign out" removes the backup from Drive; a web page explains how to do it without the app *(in-app delete checked on a real phone, 3 Dec 2026; the web page is Play step L4)*
+- [ ] "Delete backup and sign out" removes the backup from Drive; a web page explains how to do it without the app *(in-app delete checked on a real phone, 3 Dec 2026; the web page is in `play-store-release-checklist.md`, section 2)*
