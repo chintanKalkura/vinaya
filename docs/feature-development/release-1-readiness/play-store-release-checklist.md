@@ -5,6 +5,17 @@ Status: **pending**, the only release 1 work left (3 Dec 2026). Not code; tick i
 ## Goal
 Vinaya 1.0 live on Google Play from a personal developer account.
 
+## Order
+The sections aren't in order; do them in this order:
+1. Section 1, and section 4 alongside it (the AAB).
+2. Section 5: create the app; check `com.vinaya` is free.
+3. Section 6: upload to the internal track.
+4. Section 3: add the upload and Play App Signing clients.
+5. Section 5: in-app products (need the merchant profile and an uploaded build with BILLING).
+6. Section 6: phone checks and test purchases.
+7. Section 5: store listing and App content.
+8. Section 7, then section 8.
+
 ## 1. Developer account (personal)
 - [ ] Create a Google account dedicated to publishing (recommended), with 2-Step Verification on.
 - [ ] Sign up at Play Console as **Personal**. US$25 one-time fee by credit/debit card (no prepaid cards). Must be 18+.
@@ -47,7 +58,6 @@ Done 3 Dec 2026: published from the public `ckappstudio/vinaya-sites` repo with 
   - [ ] Health apps declaration (likely "no health features"; your call)
   - [ ] Financial features declaration: none
 - [ ] In-app products `support_49`, `support_99`, `support_199`, `support_399` created as one-time consumables, priced in INR, and active (no other tiers).
-- [ ] A test purchase by a license tester on an internal-track build: thank-you shows, the same amount can be bought again; a UPI payment shows Payment pending.
 
 ## 6. Internal testing (no review, quick)
 - [ ] Upload the AAB to the internal track; install on your phone from Play.
