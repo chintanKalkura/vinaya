@@ -1,6 +1,6 @@
 # Feature: Google sign-in with backup to the user's Google Drive.
 
-Status: done in the app. Outside the code: the web account-deletion page, the Play App Signing SHA-1 and moving the consent screen to In production (`play-store-release-checklist.md`).
+Status: done in the app. Outside the code: the Play App Signing SHA-1 and moving the consent screen to In production (`play-store-release-checklist.md`).
 
 ## Goal
 Users who sign in with Google get a weekly backup of their habits to their own Google Drive and can bring that data to a new phone. Signing in is optional. The backup format is the contract for a later move to Vinaya's own backend, which will use the same Google account as identity.
@@ -70,4 +70,4 @@ Users who sign in with Google get a weekly backup of their habits to their own G
 - [x] Signed in, a backup happens within a day of being 7 days old, and "Back up now" works *(checked on a real phone, 3 Dec 2026)*
 - [x] Signing in on a new phone brings back all habits, groups, logs and streaks *(checked on a real phone, 3 Dec 2026)*
 - [x] Restoring onto a phone with data keeps the phone's changes and doesn't bring back deleted items *(covered by the merge tests)*
-- [ ] "Delete backup and sign out" removes the backup from Drive; a web page explains how to do it without the app *(in-app delete checked on a real phone, 3 Dec 2026; the web page is in `play-store-release-checklist.md`, section 2)*
+- [x] "Delete backup and sign out" removes the backup from Drive; a web page explains how to do it without the app *(in-app delete checked on a real phone, 3 Dec 2026; the web page published 3 Dec 2026)*
