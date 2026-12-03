@@ -45,7 +45,16 @@ export const playBillingClient: BillingClient = {
   async loadProducts(ids) {
     const products =
       (await fetchProducts({ skus: [...ids], type: 'in-app' })) ?? [];
-    return products.map(p => ({ id: p.id, price: p.displayPrice }));
+    // Play returns a placeholder with no price for an id it can't find (not
+    // set up in Play Console, or the app not installed from Play)
+    return products
+      .filter(
+        p =>
+          p.displayPrice !== '' &&
+          (!('productStatusAndroid' in p) ||
+            (p.productStatusAndroid ?? 'ok') === 'ok'),
+      )
+      .map(p => ({ id: p.id, price: p.displayPrice }));
   },
 
   listen({ onPurchase, onError }) {
