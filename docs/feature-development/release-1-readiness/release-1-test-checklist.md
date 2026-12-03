@@ -6,11 +6,9 @@ Status: Covered filled on 2 Dec 2026. Phone checks marked by the owner on 3 Dec 
 
 ## Summary (3 Dec 2026)
 - **Jest only (31 rows):** done.
-- **Phone checks done (23 rows, 3 Dec 2026):** S2, H5, G4, G6, P1, P5, C1, C2, B1, B2, B4, B7, B10, B11, B13, A1, A2, N1–N3, N5, X1, X2.
-- **Phone checks left (11 rows):**
+- **Phone checks done (25 rows, 3 Dec 2026):** S2, H5, H9, G4, G6, P1, P5, C1, C2, B1, B2, B4, B7, B10, B11, B13, A1, A2, N1–N5, X1, X2. N4 crashed on return; marked done with the `MainActivity.kt` fix, to re-open if it crashes again.
+- **Phone checks left (9 rows):**
   - S1: needs a build installed from the internal track (L22).
-  - H9: turn on Settings → Accessibility → Remove animations, mark a habit: no star burst.
-  - N4: turn on Developer options → Don't keep activities, leave the app and come back.
   - D1–D3: date rollover, tested later.
   - $1–$5: Support the developer; needs the products in Play Console (L16) and a build from Play.
 - **Play Store (L1–L26):** none done.
@@ -76,7 +74,7 @@ Tests:
 | H6 | Fast double tap on the same check (R8) | Jest | Jest |
 | H7 | Edit habit: values load; Save disabled until a change; type locked; no group row; streaks kept | Jest | Jest |
 | H8 | Delete from banner ⋮ and edit-form ⋮; confirmation asks first (decision 5) | Jest | Jest |
-| H9 | Star burst plays on marking, skipped with Remove animations on | Jest + Manual look | Jest + Manual |
+| H9 | Star burst plays on marking, skipped with Remove animations on | Jest + Manual look | Jest + Manual: 3 Dec 2026 |
 
 Tests:
 - **H1**: Jest: `cadence.test.ts` › should cap %s at %i; `NewHabitForm.test.tsx` › should show the read-only target block for Day, should clamp the target when switching from Year to Week
@@ -247,7 +245,7 @@ Tests:
 | N1 | Gesture and 3-button navigation: bottom menu clears both; FAB doesn't overlap | Manual look | Manual: 3 Dec 2026 |
 | N2 | Back on every screen, sheet, modal, form; Back on another tab → Habits; Back on Habits leaves | Manual | Manual: 3 Dec 2026 |
 | N3 | Rotation and split-screen (orientation stays unlocked, decision 4) | Manual | Manual: 3 Dec 2026 |
-| N4 | "Don't keep activities": leave and return, no crash, open forms handled | Manual | Manual |
+| N4 | "Don't keep activities": leave and return, no crash, open forms handled | Manual | Manual: 3 Dec 2026 (after the `MainActivity.kt` fix) |
 | N5 | Battery saver and low storage: saves work or a save error shows | Manual | Manual: 3 Dec 2026 |
 
 Tests:
