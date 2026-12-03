@@ -37,7 +37,7 @@ Each row opens its own screen in the Profile tab's stack. Those screens have a b
 | Privacy policy | label and a grey external-link icon |
 | Delete account data | label and a grey external-link icon |
 
-**The two links are not wired yet.** They show, but tapping them opens nothing until `PRIVACY_POLICY_URL` and `ACCOUNT_DELETION_URL` are set in `../../../src/config/links.ts`, once the pages are published (`../../feature-development/release-1-readiness/play-store-release-checklist.md`). Play requires both links before release.
+**The two links open the published pages** (since 3 Dec 2026): `PRIVACY_POLICY_URL` and `ACCOUNT_DELETION_URL` in `../../../src/config/links.ts`, served from the public `ckappstudio/vinaya-sites` repo with GitHub Pages. Play requires both links. A link set to `null` still shows but opens nothing.
 
 ## Why
 

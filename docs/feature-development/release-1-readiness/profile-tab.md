@@ -19,7 +19,7 @@ The Profile tab holds:
 ## Decided (owner, 25 Nov 2026)
 - **Layout:** the Account & backup card, then a menu of rows, each opening its own screen in a Profile stack: Display settings, Support the developer, How to use, Sign out and Delete data (signed in only), About. See `../../style-choices/profile/profile-menu.md`.
 - **Sign out and Delete data** are menu rows, not buttons in the card. Delete data deletes the cloud backup and signs out; habits on the phone stay.
-- **About:** version, Privacy policy and Delete account data. **The two links are not wired yet:** they show but open nothing until the URLs are set in `src/config/links.ts`.
+- **About:** version, Privacy policy and Delete account data. The two links open the privacy policy and deletion pages set in `src/config/links.ts` (since 3 Dec 2026).
 - **Help** is the How to use row (`how-to-use.md`).
 
 ## Tests
@@ -27,4 +27,4 @@ The Profile tab holds:
 
 ## Acceptance criteria
 - [x] Account and backup, display settings, support the developer and help are all reachable from Profile
-- [ ] Privacy policy and account-deletion links open *(`play-store-release-checklist.md`, section 2)*
+- [x] Privacy policy and account-deletion links open *(3 Dec 2026: `AboutScreen.test.tsx` › should open the published privacy and deletion pages by default; both pages load)*
