@@ -27,4 +27,4 @@ The Profile tab holds:
 
 ## Acceptance criteria
 - [x] Account and backup, display settings, support the developer and help are all reachable from Profile
-- [ ] Privacy policy and account-deletion links open
+- [ ] Privacy policy and account-deletion links open *(`play-store-release-checklist.md`, section 2)*

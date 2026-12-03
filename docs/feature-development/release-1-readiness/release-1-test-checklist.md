@@ -2,15 +2,13 @@
 
 Every check from the v2 review (27 Nov 2026): the phone tests, the review issues, and the Play Store steps. One row per check, with an ID to refer to it by.
 
-Status: Covered filled on 2 Dec 2026. Phone checks marked by the owner on 3 Dec 2026.
+Status: **done** (3 Dec 2026). Every row is covered by Jest or checked on a phone, except S1 and $1–$5, which need a Play-installed build. Those and the Play steps (L1–L26) moved to `play-store-release-checklist.md`, the only release 1 work left. R4 is after release 1.
 
 ## Summary (3 Dec 2026)
 - **Jest only (31 rows):** done.
 - **Phone checks done (28 rows, 3 Dec 2026):** S2, H5, H9, G4, G6, D1–D3, P1, P5, C1, C2, B1, B2, B4, B7, B10, B11, B13, A1, A2, N1–N5, X1, X2. N4 crashed on return; marked done with the `MainActivity.kt` fix, to re-open if it crashes again.
-- **Phone checks left (6 rows):**
-  - S1: needs a build installed from the internal track (L22).
-  - $1–$5: Support the developer; needs the products in Play Console (L16) and a build from Play.
-- **Play Store (L1–L26):** none done.
+- **Moved to `play-store-release-checklist.md` (6 rows):** S1 and $1–$5, which need a build installed from Play (section 6 there).
+- **Play Store (L1–L26):** moved to `play-store-release-checklist.md`; the steps missing there were added on 3 Dec 2026.
 - **Review issues:** R1–R3 and R5–R10 fixed; R4 after release 1.
 
 ## Decisions (owner, 2 Dec 2026)
@@ -43,7 +41,7 @@ Review issues (R1–R10) are in the last section; some rows test them.
 
 | ID | Check | Can automate with | Covered |
 |---|---|---|---|
-| S1 | Test the release build with R8 on (`bundleRelease`, installed from the internal track), not only debug | Manual | Manual |
+| S1 | Test the release build with R8 on (`bundleRelease`, installed from the internal track), not only debug | Manual | Manual: moved to the Play checklist |
 | S2 | One pass with the dev seed (many habits, long history) and one on a fresh install | Manual | Manual: 3 Dec 2026 |
 
 ## 2. First launch and empty state (`how-to-use.md`)
@@ -210,11 +208,11 @@ Manual rows need the internal track and a license tester account.
 
 | ID | Check | Can automate with | Covered |
 |---|---|---|---|
-| $1 | All 4 amounts show Play's prices; each can be bought | Jest + Manual | Jest + Manual |
-| $2 | The same amount can be bought again (consumed) | Jest + Manual | Jest + Manual |
-| $3 | Cancel the purchase sheet: no extra message | Jest + Manual | Jest + Manual |
-| $4 | Pending (slow test card): "Payment pending", consumed when it completes | Jest + Manual | Jest + Manual |
-| $5 | Kill the app mid-purchase, reopen: consumed at start-up | Jest + Manual | Jest + Manual |
+| $1 | All 4 amounts show Play's prices; each can be bought | Jest + Manual | Jest + Manual: moved to the Play checklist |
+| $2 | The same amount can be bought again (consumed) | Jest + Manual | Jest + Manual: moved to the Play checklist |
+| $3 | Cancel the purchase sheet: no extra message | Jest + Manual | Jest + Manual: moved to the Play checklist |
+| $4 | Pending (slow test card): "Payment pending", consumed when it completes | Jest + Manual | Jest + Manual: moved to the Play checklist |
+| $5 | Kill the app mid-purchase, reopen: consumed at start-up | Jest + Manual | Jest + Manual: moved to the Play checklist |
 | $6 | Billing unavailable or offline: "not available" text | Jest | Jest |
 
 Tests:
@@ -263,36 +261,7 @@ Tests:
 
 ## 15. Play Store (`play-store-release-checklist.md`)
 
-One-off steps, all manual. Track as done / not done. None done as of 2 Dec 2026.
-
-| ID | Step | Done |
-|---|---|---|
-| L1 | Play Console personal account: US$25, ID, card in your name, email, phone, device verification | No |
-| L2 | Payments profile as merchant (bank, tax); legal name and address show on the listing | No |
-| L3 | Privacy policy page published | No |
-| L4 | Account deletion page published (in-app path and no-app path) | No |
-| L5 | Both URLs set in `src/config/links.ts` (currently `null`) | No |
-| L6 | OAuth consent screen: branding, support email, privacy URL, `drive.appdata`, **In production** | No |
-| L7 | Android OAuth clients: debug, upload and Play App Signing SHA-1s | No |
-| L8 | Upload keystore created, backed up in two places, `VINAYA_UPLOAD_*` set | No |
-| L9 | `com.vinaya` free on Play before first upload | No |
-| L10 | App label "Vinaya" (decision 3, done in the code); `versionCode` / `versionName` | No |
-| L11 | Launcher icon is your own or licensed | No |
-| L12 | `bundleRelease`; Play App Signing enrolled on first upload | No |
-| L13 | Merged release manifest: Play Billing Library 8+, only INTERNET and BILLING (plus library additions) | No |
-| L14 | App created: name, language, App, Free | No |
-| L15 | Store listing: short and full description, 512×512 icon, 1024×500 feature graphic, 2–8 screenshots, category | No |
-| L16 | In-app products `support_49/99/199/399`, consumable, INR, active; license testers added | No |
-| L17 | App content: privacy URL, ads (none), app access (sign-in optional), content rating, target audience (not children) | No |
-| L18 | Data safety form (sign-in email/name, data in user's Drive, Play purchases, deletion) | No |
-| L19 | Data deletion URL | No |
-| L20 | Health apps declaration (likely "no health features"; owner's call) | No |
-| L21 | Financial features declaration: none | No |
-| L22 | Internal track: install from Play; sign-in, backup/restore, test purchases on the Play-signed build | No |
-| L23 | Closed track: 15–20 testers so 12+ stay opted in for 14 continuous days and use the app | No |
-| L24 | Apply for production access | No |
-| L25 | Staged rollout 20% → 100% | No |
-| L26 | Watch Android vitals and reviews in week one (no crash reporting in the app) | No |
+L1–L26 moved to `play-store-release-checklist.md` on 3 Dec 2026, which is where they're ticked off. Steps it didn't have were added there (L8 key backup and `VINAYA_UPLOAD_*`, L9, L10, L11, L13, L16 INR, L20, L21, L26 note).
 
 ## Review issues (v2 review, 27 Nov 2026)
 

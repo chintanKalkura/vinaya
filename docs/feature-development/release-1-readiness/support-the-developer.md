@@ -38,6 +38,6 @@ Users who want to can pay a small amount to support Vinaya's development. Nothin
 - Manual: real test purchase with a license tester on an internal-track build.
 
 ## Acceptance criteria
-- [ ] Profile shows the support amounts with Play's prices
-- [ ] A purchase completes, shows a thank-you, and the same amount can be bought again
+- [ ] Profile shows the support amounts with Play's prices *(`play-store-release-checklist.md`, section 6)*
+- [ ] A purchase completes, shows a thank-you, and the same amount can be bought again *(`play-store-release-checklist.md`, section 6)*
 - [x] Paying unlocks nothing and changes nothing else in the app

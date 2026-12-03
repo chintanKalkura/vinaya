@@ -29,7 +29,7 @@ The project builds a signed Android App Bundle that Google Play accepts, with no
 - Merged manifest (`app/build/intermediates/merged_manifests/release`) has no exact-alarm permission and no widget receiver.
 
 ## Acceptance criteria
-- [ ] A signed release AAB builds from a clean checkout with the upload key configured locally
+- [ ] A signed release AAB builds from a clean checkout with the upload key configured locally *(`play-store-release-checklist.md`, section 4)*
 - [x] No keystore or password is committed
 - [x] The merged release manifest has only permissions v2 uses
 - [x] The v1 countdown widget is no longer offered on the home screen
