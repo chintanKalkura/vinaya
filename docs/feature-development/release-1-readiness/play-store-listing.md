@@ -19,7 +19,7 @@ Status: **draft for review** (4 Dec 2026). Text and answers to paste into Play C
 Track habits and habit groups with streaks, stars and gentle streak freezes.
 ```
 
-### Full description (4,000 chars max, this is about 1,600)
+### Full description (4,000 chars max, this is about 1,550)
 ```
 Vinaya is a simple, calm habit tracker. Add the habits you want to build, mark them as you go, and watch your streaks grow.
 
@@ -53,8 +53,6 @@ PRIVATE BY DESIGN
 
 SUPPORT THE DEVELOPER
 Vinaya is free, with every feature included. If you find it useful, you can leave an optional tip from Profile → Support the developer.
-
-Journal and Level-Up are coming in a later version.
 ```
 
 ### Graphics
