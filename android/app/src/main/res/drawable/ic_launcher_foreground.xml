@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Launcher icon foreground: a peepal leaf in deep leaf green, veins in the
+     background colour. Drawn for Vinaya; the source SVG is
+     docs/style-choices/app-icon/leaf.svg -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:pathData="M54,85 L54,76"
+        android:strokeColor="#2E6B30"
+        android:strokeWidth="2.2"
+        android:strokeLineCap="round" />
+    <path
+        android:fillColor="#2E6B30"
+        android:pathData="M54,76 C46,80 33,76 31.5,64 C30,52 40,43 47.5,37 C51,34 53.5,30 55,21.5 C55.6,29 57.5,33.5 60.5,36.5 C68,43 78,52 76.5,64 C75,76 62,80 54,76 Z" />
+    <path
+        android:pathData="M54,75 C54.2,60 54.6,45 55,30"
+        android:strokeColor="#E3A36F"
+        android:strokeWidth="1.5"
+        android:strokeLineCap="round" />
+    <path
+        android:pathData="M54.1,68 Q46,66 37,61 M54.2,60 Q47,57 39.5,51 M54.4,52 Q49,49 44,43.5 M54.6,44.5 Q51.5,42 49,38 M54.1,68 Q62,66 71,61 M54.2,60 Q61.5,57 69,51 M54.4,52 Q60,49 65,43.5 M54.6,44.5 Q58,42 60.5,38"
+        android:strokeColor="#E3A36F"
+        android:strokeWidth="1.1"
+        android:strokeLineCap="round" />
+</vector>
