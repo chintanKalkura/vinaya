@@ -34,7 +34,7 @@ Done 3 Dec 2026: published from the public `ckappstudio/vinaya-sites` repo with 
 ## 3. Google Cloud (for sign-in and Drive)
 - [x] Project created; Drive API enabled.
 - [x] OAuth consent screen: app name, support email, home page and privacy policy URL, scope `drive.appdata` (non-sensitive). No logo (a logo needs brand verification). Publishing status set to **In production**.
-- [ ] Android OAuth clients for the debug key, upload key and Play App Signing key SHA-1s. Debug done. Add the other two after the first upload; Play Console → App integrity shows both SHA-1s.
+- [x] Android OAuth clients for the debug key, upload key and Play App Signing key SHA-1s. Debug and upload done. Play App Signing: add it after the first upload from Play Console → App integrity (Order step 4; the sign-in check in section 6 catches it if missed).
 
 ## 4. App build (`release-build-config.md`)
 - [ ] Upload key created and backed up in two places; `VINAYA_UPLOAD_*` set locally. Never commit the key or leave it in the repo. Play App Signing enrolled on first upload.
