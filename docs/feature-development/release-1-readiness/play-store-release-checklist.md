@@ -34,16 +34,16 @@ Done 3 Dec 2026: published from the public `ckappstudio/vinaya-sites` repo with 
 ## 3. Google Cloud (for sign-in and Drive)
 - [x] Project created; Drive API enabled.
 - [x] OAuth consent screen: app name, support email, home page and privacy policy URL, scope `drive.appdata` (non-sensitive). No logo (a logo needs brand verification). Publishing status set to **In production**.
-- [ ] Android OAuth clients for the debug key, upload key and Play App Signing key SHA-1s. Debug done. Add the other two after the first upload; Play Console → App integrity shows both SHA-1s.
+- [x] Android OAuth clients for the debug key, upload key and Play App Signing key SHA-1s. Debug and upload done. Play App Signing: add it after the first upload from Play Console → App integrity (Order step 4; the sign-in check in section 6 catches it if missed).
 
 ## 4. App build (`release-build-config.md`)
-- [ ] Upload key created and backed up in two places; `VINAYA_UPLOAD_*` set locally. Never commit the key or leave it in the repo. Play App Signing enrolled on first upload.
+- [x] Upload key created and backed up in Drive (Play support can reset it if lost); `VINAYA_UPLOAD_*` set only for the build. Never commit the key or leave it in the repo. Play App Signing enrolled on first upload.
 - [ ] `com.vinaya` is free on Play before the first upload.
 - [x] App label "Vinaya" (done in the code, 2 Dec 2026).
 - [x] Launcher icon is your own or licensed. Redrawn for Vinaya on 4 Dec 2026 (`docs/style-choices/app-icon/app-icon.md`).
-- [ ] Signed AAB from `bundleRelease`, target SDK 36, Billing Library 8+.
-- [ ] `versionCode` bumped for every upload; `versionName` set.
-- [ ] Merged release manifest has only the INTERNET and BILLING permissions (plus any that libraries add).
+- [x] Signed AAB from `bundleRelease`, target SDK 36, Billing Library 8+. Built 4 Dec 2026, signed with the upload key, Billing Library 9.1.0.
+- [x] `versionCode` bumped for every upload; `versionName` set. First upload: 1 and 1.0.0.
+- [x] Merged release manifest has only the INTERNET and BILLING permissions (plus any that libraries add). Libraries add ACCESS_NETWORK_STATE and the app-private receiver permission.
 
 ## 5. App in Play Console
 - [ ] Create app: name, default language, App, Free.
