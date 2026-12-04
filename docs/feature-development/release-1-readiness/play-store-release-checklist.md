@@ -28,7 +28,7 @@ Done 3 Dec 2026: published from the public `ckappstudio/vinaya-sites` repo with 
 - [ ] Upload key created and backed up in two places; `VINAYA_UPLOAD_*` set locally. Never commit the key or leave it in the repo. Play App Signing enrolled on first upload.
 - [ ] `com.vinaya` is free on Play before the first upload.
 - [x] App label "Vinaya" (done in the code, 2 Dec 2026).
-- [ ] Launcher icon is your own or licensed.
+- [x] Launcher icon is your own or licensed. Redrawn for Vinaya on 4 Dec 2026 (`docs/style-choices/app-icon/app-icon.md`).
 - [ ] Signed AAB from `bundleRelease`, target SDK 36, Billing Library 8+.
 - [ ] `versionCode` bumped for every upload; `versionName` set.
 - [ ] Merged release manifest has only the INTERNET and BILLING permissions (plus any that libraries add).
