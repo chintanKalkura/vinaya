@@ -17,12 +17,13 @@ The sections aren't in order; do them in this order:
 8. Section 7, then section 8.
 
 ## 1. Developer account (personal)
-- [ ] Create a Google account dedicated to publishing (recommended), with 2-Step Verification on.
-- [ ] Sign up at Play Console as **Personal**. US$25 one-time fee by credit/debit card (no prepaid cards). Must be 18+.
-- [ ] Identity verification: government ID and a card in your legal name. Wrong details forfeit the fee.
-- [ ] Verify the contact email and phone, and complete Android device verification from the Play Console mobile app if asked.
-- [ ] Choose the public developer name.
-- [ ] Payments profile set up as a **merchant** so you can sell the support products: bank account and tax details. Once you sell in-app products from a personal account, your legal name and address are shown on the store listing.
+- [x] Create a Google account dedicated to publishing (recommended), with 2-Step Verification on.
+- [x] Sign up at Play Console as **Personal**. US$25 one-time fee by credit/debit card (no prepaid cards). Must be 18+.
+- [x] Identity verification: government ID and a card in your legal name. Wrong details forfeit the fee.
+- [x] Verify the contact email and phone, and complete Android device verification from the Play Console mobile app if asked.
+- [x] Choose the public developer name.
+- [x] Payments profile set up as a **merchant** so you can sell the support products: bank account and tax details. Once you sell in-app products from a personal account, your legal name and address are shown on the store listing.
+- [ ] Once document verification is done, verify the phone number and complete the account setup.
 
 ## 2. Websites you need (free: GitHub Pages works)
 Done 3 Dec 2026: published from the public `ckappstudio/vinaya-sites` repo with GitHub Pages, developer name CkAppStudio, contact `ckappstudio26@gmail.com`. Update the pages (and their date) before any release that changes what data the app uses.
