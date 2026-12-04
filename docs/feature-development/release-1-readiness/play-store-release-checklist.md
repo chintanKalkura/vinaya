@@ -48,6 +48,7 @@ Done 3 Dec 2026: published from the public `ckappstudio/vinaya-sites` repo with 
 ## 5. App in Play Console
 - [ ] Create app: name, default language, App, Free.
 - [ ] Store listing: short description (80 chars), full description (4,000 chars), 512×512 icon, 1024×500 feature graphic, at least 2 phone screenshots.
+  - Drafts of the text, the feature graphic and the App content answers: `play-store-listing.md`.
 - [ ] App content:
   - [ ] Privacy policy URL
   - [ ] Ads: no ads
